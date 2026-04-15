@@ -21,7 +21,6 @@ It is built around four ideas:
 
 ## What is not done yet
 
-- bundled Tree-sitter language WASM files
 - real cue `.wav` assets
 - incremental parse updates
 - local model integration for intent summaries
@@ -44,6 +43,8 @@ Put parser files in `parsers/`:
 - `tree-sitter-tsx.wasm`
 - `tree-sitter-python.wasm`
 - `tree-sitter-java.wasm`
+
+For local development, Python, JavaScript, TypeScript, and TSX can also load from installed parser packages automatically.
 
 Put optional cues in `resources/cues/`:
 - `tick.wav`
@@ -74,8 +75,9 @@ Then launch the extension in VS Code from the workspace.
    - `CodeHear: Select Current Node`
 6. Do not type command titles into the Debug Console. The Debug Console evaluates JavaScript, so `CodeHear: Describe Current Node` will throw a syntax error there.
 7. Open `View -> Output`, then switch the dropdown to `CodeHear` to inspect parser and audio logs.
-8. If parser WASM files are missing, CodeHear should still fail gracefully and announce that no parser is configured.
-9. If parser WASM files are present in `parsers/`, the commands should speak structural labels for the current node.
+8. `demo/sample.py` and `demo/sample.tsx` should work out of the box because the repo now installs Python and TSX parser packages.
+9. If you add more parser WASM files in `parsers/`, local files there take priority over package-based fallbacks.
+10. If a parser is missing, CodeHear should still fail gracefully and log why in the output panel.
 
 ## Layout
 

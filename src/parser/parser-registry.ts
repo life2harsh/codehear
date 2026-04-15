@@ -3,7 +3,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { Language, Parser } from "web-tree-sitter";
 import { Reporter } from "../core/reporter";
-import { findLanguageSpec } from "./languages";
+import { findLanguageSpec, type LanguageSpec } from "./languages";
 
 export class ParserRegistry {
   private ready = false;
@@ -41,7 +41,7 @@ export class ParserRegistry {
     if (existing) {
       return existing;
     }
-    const language = await this.loadLanguage(spec.key, spec.wasmFile);
+    const language = await this.loadLanguage(spec);
     if (!language) {
       return null;
     }
@@ -59,23 +59,43 @@ export class ParserRegistry {
     this.languages.clear();
   }
 
-  private async loadLanguage(key: string, wasmFile: string): Promise<Language | null> {
-    const existing = this.languages.get(key);
+  private async loadLanguage(spec: LanguageSpec): Promise<Language | null> {
+    const existing = this.languages.get(spec.key);
     if (existing) {
       return existing;
     }
-    const file = this.context.asAbsolutePath(path.join("parsers", wasmFile));
-    if (!fs.existsSync(file)) {
-      this.reporter.warn(`Parser file missing for ${key}: ${file}`);
+    const file = this.findWasm(spec);
+    if (!file) {
+      this.reporter.warn(`Parser file missing for ${spec.key}`);
       return null;
     }
     try {
       const language = await Language.load(file);
-      this.languages.set(key, language);
-      this.reporter.info(`Loaded parser for ${key} from ${file}`);
+      this.languages.set(spec.key, language);
+      this.reporter.info(`Loaded parser for ${spec.key} from ${file}`);
       return language;
     } catch (err) {
-      this.reporter.error(`Failed to load parser for ${key}: ${String(err)}`);
+      this.reporter.error(`Failed to load parser for ${spec.key}: ${String(err)}`);
+      return null;
+    }
+  }
+
+  private findWasm(spec: LanguageSpec): string | null {
+    const local = this.context.asAbsolutePath(path.join("parsers", spec.wasmFile));
+    if (fs.existsSync(local)) {
+      return local;
+    }
+    if (!spec.packageName) {
+      return null;
+    }
+    try {
+      const file = require.resolve(`${spec.packageName}/${spec.wasmFile}`);
+      if (fs.existsSync(file)) {
+        return file;
+      }
+      return null;
+    } catch (err) {
+      this.reporter.warn(`Could not resolve package parser for ${spec.key}: ${String(err)}`);
       return null;
     }
   }

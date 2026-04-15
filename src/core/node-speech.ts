@@ -1,13 +1,15 @@
 import type { Node } from "web-tree-sitter";
 import { GrammarStore } from "./grammar-store";
 import type { CueName, GrammarBook, LanguagePack, SpokenText } from "./types";
+import { resolveLanguageKey } from "../parser/languages";
 
 export class NodeSpeaker {
   public constructor(private readonly grammar: GrammarStore) {}
 
   public describe(languageId: string, node: Node): SpokenText {
-    const key = this.resolveKey(languageId, node);
-    const template = this.resolveTemplate(languageId, node, key);
+    const id = resolveLanguageKey(languageId);
+    const key = this.resolveKey(id, node);
+    const template = this.resolveTemplate(id, node, key);
     const data = this.buildData(node);
     const text = this.fill(template, data) || this.grammar.get().fallbacks.unknown;
     return {
