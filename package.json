@@ -1,0 +1,148 @@
+{
+  "name": "codehear",
+  "displayName": "CodeHear",
+  "description": "Structural audio navigation for code inside VS Code.",
+  "version": "0.0.1",
+  "publisher": "codehear",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Accessibility",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:codeHear.describeNode",
+    "onCommand:codeHear.moveParent",
+    "onCommand:codeHear.moveNextSibling",
+    "onCommand:codeHear.movePreviousSibling",
+    "onCommand:codeHear.selectNode",
+    "onCommand:codeHear.summarizeIntent"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeHear.describeNode",
+        "title": "CodeHear: Describe Current Node",
+        "category": "CodeHear"
+      },
+      {
+        "command": "codeHear.moveParent",
+        "title": "CodeHear: Move To Parent Node",
+        "category": "CodeHear"
+      },
+      {
+        "command": "codeHear.moveNextSibling",
+        "title": "CodeHear: Move To Next Sibling",
+        "category": "CodeHear"
+      },
+      {
+        "command": "codeHear.movePreviousSibling",
+        "title": "CodeHear: Move To Previous Sibling",
+        "category": "CodeHear"
+      },
+      {
+        "command": "codeHear.selectNode",
+        "title": "CodeHear: Select Current Node",
+        "category": "CodeHear"
+      },
+      {
+        "command": "codeHear.summarizeIntent",
+        "title": "CodeHear: Summarize Intent",
+        "category": "CodeHear"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeHear.describeNode",
+        "key": "ctrl+alt+i",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.moveParent",
+        "key": "ctrl+alt+up",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.moveNextSibling",
+        "key": "ctrl+alt+right",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.movePreviousSibling",
+        "key": "ctrl+alt+left",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.selectNode",
+        "key": "ctrl+shift+alt+up",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.summarizeIntent",
+        "key": "ctrl+alt+s",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "CodeHear",
+      "properties": {
+        "codeHear.debounceMs": {
+          "type": "number",
+          "default": 300,
+          "minimum": 50,
+          "description": "Delay before CodeHear speaks after cursor movement."
+        },
+        "codeHear.voice": {
+          "type": "string",
+          "default": "",
+          "description": "Preferred system voice."
+        },
+        "codeHear.rate": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.5,
+          "maximum": 2,
+          "description": "Speech rate multiplier."
+        },
+        "codeHear.enableCues": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play short sound cues before spoken feedback."
+        },
+        "codeHear.speakOnCursorStop": {
+          "type": "boolean",
+          "default": true,
+          "description": "Speak structural context when the cursor settles."
+        },
+        "codeHear.enableIntentSummary": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable the optional local intent summary command."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "@lumis-sh/wasm-javascript": "^0.26.1",
+    "@lumis-sh/wasm-python": "^0.26.0",
+    "@lumis-sh/wasm-tsx": "^0.26.1",
+    "@lumis-sh/wasm-typescript": "^0.26.1",
+    "play-sound": "^1.1.6",
+    "say": "^0.16.0",
+    "web-tree-sitter": "^0.25.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/play-sound": "^1.1.2",
+    "@types/vscode": "^1.96.0",
+    "typescript": "^5.8.2"
+  }
+}
