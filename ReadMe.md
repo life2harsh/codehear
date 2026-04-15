@@ -60,6 +60,21 @@ npm run compile
 
 Then launch the extension in VS Code from the workspace.
 
+## Quick test
+
+1. Open this repo in VS Code.
+2. Run `npm run compile`.
+3. Press `F5` and choose `Run CodeHear`.
+4. In the Extension Development Host, open a file from `demo/`.
+5. Open the Command Palette and run one of:
+   - `CodeHear: Describe Current Node`
+   - `CodeHear: Move To Parent Node`
+   - `CodeHear: Move To Next Sibling`
+   - `CodeHear: Move To Previous Sibling`
+   - `CodeHear: Select Current Node`
+6. If parser WASM files are missing, CodeHear should still fail gracefully and announce that no parser is configured.
+7. If parser WASM files are present in `parsers/`, the commands should speak structural labels for the current node.
+
 ## Layout
 
 - `src/app.ts` wires events and commands
