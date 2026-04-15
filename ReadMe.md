@@ -66,14 +66,16 @@ Then launch the extension in VS Code from the workspace.
 2. Run `npm run compile`.
 3. Press `F5` and choose `Run CodeHear`.
 4. In the Extension Development Host, open a file from `demo/`.
-5. Open the Command Palette and run one of:
+5. Open the Command Palette with `Ctrl+Shift+P` and run one of:
    - `CodeHear: Describe Current Node`
    - `CodeHear: Move To Parent Node`
    - `CodeHear: Move To Next Sibling`
    - `CodeHear: Move To Previous Sibling`
    - `CodeHear: Select Current Node`
-6. If parser WASM files are missing, CodeHear should still fail gracefully and announce that no parser is configured.
-7. If parser WASM files are present in `parsers/`, the commands should speak structural labels for the current node.
+6. Do not type command titles into the Debug Console. The Debug Console evaluates JavaScript, so `CodeHear: Describe Current Node` will throw a syntax error there.
+7. Open `View -> Output`, then switch the dropdown to `CodeHear` to inspect parser and audio logs.
+8. If parser WASM files are missing, CodeHear should still fail gracefully and announce that no parser is configured.
+9. If parser WASM files are present in `parsers/`, the commands should speak structural labels for the current node.
 
 ## Layout
 

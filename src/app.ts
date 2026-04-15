@@ -5,6 +5,7 @@ import { AudioEngine } from "./audio/audio-engine";
 import { Debounce } from "./core/debounce";
 import { NodeSpeaker } from "./core/node-speech";
 import { GrammarStore } from "./core/grammar-store";
+import { Reporter } from "./core/reporter";
 import type { SpokenText } from "./core/types";
 import { Navigator } from "./navigation/navigator";
 import { ParserRegistry } from "./parser/parser-registry";
@@ -13,6 +14,7 @@ import { SessionStore } from "./parser/session-store";
 type MoveKind = "parent" | "next" | "previous";
 
 export class CodeHearApp {
+  private readonly reporter: Reporter;
   private readonly grammar: GrammarStore;
   private readonly parser: ParserRegistry;
   private readonly sessions: SessionStore;
@@ -24,20 +26,24 @@ export class CodeHearApp {
   private skipSelection = 0;
 
   public constructor(private readonly context: vscode.ExtensionContext) {
+    this.reporter = new Reporter();
     this.grammar = new GrammarStore(context);
-    this.parser = new ParserRegistry(context);
-    this.sessions = new SessionStore(this.parser);
-    this.audio = new AudioEngine(context);
+    this.parser = new ParserRegistry(context, this.reporter);
+    this.sessions = new SessionStore(this.parser, this.reporter);
+    this.audio = new AudioEngine(context, this.reporter);
     this.speaker = new NodeSpeaker(this.grammar);
     this.nav = new Navigator();
     this.intent = new IntentService();
   }
 
   public async start(): Promise<void> {
+    this.context.subscriptions.push(this.reporter);
+    this.reporter.info("CodeHear starting");
     await this.grammar.load();
     await this.parser.init();
     this.registerEvents();
     this.registerCommands();
+    this.reporter.info("CodeHear ready");
   }
 
   public async stop(): Promise<void> {
@@ -111,10 +117,12 @@ export class CodeHearApp {
     const node = await this.sessions.getNode(editor.document, editor.selection.active);
     if (!node) {
       if (!silent) {
+        this.reporter.warn(`No node resolved for ${editor.document.languageId}`);
         await this.audio.announce(this.unavailable(editor.document.languageId));
       }
       return;
     }
+    this.reporter.info(`Describing node ${node.type} in ${editor.document.languageId}`);
     await this.audio.announce(this.speaker.describe(editor.document.languageId, node));
   }
 
@@ -125,6 +133,7 @@ export class CodeHearApp {
     }
     const next = this.pickTarget(kind, resolved.node);
     if (!next) {
+      this.reporter.warn(`No ${kind} node found from ${resolved.node.type}`);
       await this.audio.announce({
         text: `No ${kind} node found from here.`,
         cue: "warn"
@@ -133,6 +142,7 @@ export class CodeHearApp {
     }
     this.skipSelection += 1;
     this.nav.moveCursor(resolved.editor, next);
+    this.reporter.info(`Moved ${kind} to ${next.type}`);
     await this.audio.announce(this.speaker.describe(resolved.editor.document.languageId, next));
   }
 
@@ -143,6 +153,7 @@ export class CodeHearApp {
     }
     this.skipSelection += 1;
     this.nav.selectNode(resolved.editor, resolved.node);
+    this.reporter.info(`Selected node ${resolved.node.type}`);
     await this.audio.announce(this.speaker.describeSelection(resolved.editor.document.languageId, resolved.node));
   }
 
@@ -152,6 +163,7 @@ export class CodeHearApp {
       return;
     }
     const base = this.speaker.describe(resolved.editor.document.languageId, resolved.node);
+    this.reporter.info(`Summarizing node ${resolved.node.type}`);
     const summary = await this.intent.summarize(resolved.editor, resolved.node, base);
     await this.audio.announce(summary);
   }

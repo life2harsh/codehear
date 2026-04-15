@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import type { Node, Tree } from "web-tree-sitter";
 import { toPoint } from "../core/positions";
+import { Reporter } from "../core/reporter";
 import { ParserRegistry } from "./parser-registry";
 
 interface Session {
@@ -12,7 +13,10 @@ interface Session {
 export class SessionStore {
   private readonly sessions = new Map<string, Session>();
 
-  public constructor(private readonly parser: ParserRegistry) {}
+  public constructor(
+    private readonly parser: ParserRegistry,
+    private readonly reporter: Reporter
+  ) {}
 
   public async getNode(document: vscode.TextDocument, position: vscode.Position): Promise<Node | null> {
     const session = await this.getSession(document);
@@ -52,6 +56,7 @@ export class SessionStore {
     }
     const tree = parser.parse(document.getText());
     if (!tree) {
+      this.reporter.warn(`Parse returned null for ${document.uri.toString()} (${document.languageId})`);
       this.delete(key);
       return null;
     }
@@ -64,6 +69,7 @@ export class SessionStore {
       languageId: document.languageId
     };
     this.sessions.set(key, next);
+    this.reporter.info(`Parsed ${document.languageId} document version ${document.version}`);
     return next;
   }
 }

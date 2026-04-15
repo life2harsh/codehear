@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { Language, Parser } from "web-tree-sitter";
+import { Reporter } from "../core/reporter";
 import { findLanguageSpec } from "./languages";
 
 export class ParserRegistry {
@@ -9,7 +10,10 @@ export class ParserRegistry {
   private readonly parsers = new Map<string, Parser>();
   private readonly languages = new Map<string, Language>();
 
-  public constructor(private readonly context: vscode.ExtensionContext) {}
+  public constructor(
+    private readonly context: vscode.ExtensionContext,
+    private readonly reporter: Reporter
+  ) {}
 
   public supports(languageId: string): boolean {
     return findLanguageSpec(languageId) !== undefined;
@@ -23,6 +27,7 @@ export class ParserRegistry {
     await Parser.init({
       locateFile: () => coreWasm
     });
+    this.reporter.info(`Tree-sitter core initialized from ${coreWasm}`);
     this.ready = true;
   }
 
@@ -61,10 +66,17 @@ export class ParserRegistry {
     }
     const file = this.context.asAbsolutePath(path.join("parsers", wasmFile));
     if (!fs.existsSync(file)) {
+      this.reporter.warn(`Parser file missing for ${key}: ${file}`);
       return null;
     }
-    const language = await Language.load(file);
-    this.languages.set(key, language);
-    return language;
+    try {
+      const language = await Language.load(file);
+      this.languages.set(key, language);
+      this.reporter.info(`Loaded parser for ${key} from ${file}`);
+      return language;
+    } catch (err) {
+      this.reporter.error(`Failed to load parser for ${key}: ${String(err)}`);
+      return null;
+    }
   }
 }

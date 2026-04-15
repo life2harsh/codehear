@@ -4,13 +4,18 @@ import type { ChildProcess } from "child_process";
 import * as vscode from "vscode";
 import play = require("play-sound");
 import say = require("say");
+import { Reporter } from "../core/reporter";
 import type { CueName, SpokenText } from "../core/types";
 
 export class AudioEngine {
   private readonly player = play({});
   private cueProc: ChildProcess | undefined;
+  private warnedSpeech = false;
 
-  public constructor(private readonly context: vscode.ExtensionContext) {}
+  public constructor(
+    private readonly context: vscode.ExtensionContext,
+    private readonly reporter: Reporter
+  ) {}
 
   public async announce(message: SpokenText): Promise<void> {
     await this.stop();
@@ -27,10 +32,18 @@ export class AudioEngine {
     const rate = cfg.get<number>("rate", 1);
     await new Promise<void>((resolve) => {
       try {
-        say.speak(text, voice, rate, () => {
+        say.speak(text, voice, rate, (err) => {
+          if (err) {
+            this.reporter.warn(`Speech failed: ${String(err)}`);
+            if (!this.warnedSpeech) {
+              this.warnedSpeech = true;
+              void vscode.window.showWarningMessage("CodeHear could not speak audio. Check the CodeHear output panel.");
+            }
+          }
           resolve();
         });
-      } catch {
+      } catch (err) {
+        this.reporter.warn(`Speech threw before start: ${String(err)}`);
         resolve();
       }
     });
@@ -53,13 +66,18 @@ export class AudioEngine {
     }
     const file = this.context.asAbsolutePath(path.join("resources", "cues", `${name}.wav`));
     if (!fs.existsSync(file)) {
+      this.reporter.info(`Cue file missing: ${file}`);
       return;
     }
     try {
-      this.cueProc = this.player.play(file, () => {
+      this.cueProc = this.player.play(file, (err) => {
+        if (err) {
+          this.reporter.warn(`Cue playback failed for ${name}: ${String(err)}`);
+        }
         this.cueProc = undefined;
       });
-    } catch {
+    } catch (err) {
+      this.reporter.warn(`Cue playback threw for ${name}: ${String(err)}`);
       this.cueProc = undefined;
     }
   }
