@@ -18,6 +18,8 @@ interface SpeechPayload {
   action: NarrationAction;
   voiceLocale: string;
   voiceName: string;
+  voicePack: CodeHearSettings["voicePack"];
+  naturalSpeechPauses: boolean;
   baseRate: number;
   volume: number;
   dynamicStyle: boolean;
@@ -51,6 +53,49 @@ const actionPitchDelta = (action: NarrationAction): number => {
   return 0;
 };
 
+const voicePackRateDelta = (voicePack: CodeHearSettings["voicePack"]): number => {
+  if (voicePack === "expressive") {
+    return 1;
+  }
+
+  if (voicePack === "crisp") {
+    return 2;
+  }
+
+  if (voicePack === "calm") {
+    return -1;
+  }
+
+  return 0;
+};
+
+const voicePackPitchDelta = (voicePack: CodeHearSettings["voicePack"]): number => {
+  if (voicePack === "expressive") {
+    return 4;
+  }
+
+  if (voicePack === "calm") {
+    return -2;
+  }
+
+  if (voicePack === "crisp") {
+    return 1;
+  }
+
+  return 0;
+};
+
+const insertNaturalPauses = (text: string, enabled: boolean): string => {
+  if (!enabled) {
+    return text;
+  }
+
+  return text
+    .replace(/\s*->\s*/g, " to ")
+    .replace(/([,;:])(\s*)/g, "$1 ... ")
+    .replace(/([.!?])(\s+)/g, "$1 ... ");
+};
+
 const windowsSpeechScript = `
 $raw = [Console]::In.ReadToEnd();
 if ([string]::IsNullOrWhiteSpace($raw)) { exit 0 }
@@ -63,6 +108,8 @@ try {
     action = 'cursor'
     voiceLocale = 'en-IN'
     voiceName = ''
+    voicePack = 'natural'
+    naturalSpeechPauses = $true
     baseRate = 0
     volume = 95
     dynamicStyle = $true
@@ -77,7 +124,10 @@ $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
 
 $voiceName = [string]$data.voiceName
 $voiceLocale = [string]$data.voiceLocale
+$voicePack = [string]$data.voicePack
+$naturalPauses = [bool]$data.naturalSpeechPauses
 if ([string]::IsNullOrWhiteSpace($voiceLocale)) { $voiceLocale = 'en-IN' }
+if ([string]::IsNullOrWhiteSpace($voicePack)) { $voicePack = 'natural' }
 
 if (-not [string]::IsNullOrWhiteSpace($voiceName)) {
   try { $s.SelectVoice($voiceName) } catch { }
@@ -105,6 +155,17 @@ $rate = [int]$data.baseRate
 $volume = [int]$data.volume
 $dynamic = [bool]$data.dynamicStyle
 $action = [string]$data.action
+
+$packRate = 0
+$packPitch = 0
+switch ($voicePack) {
+  'calm' { $packRate = -1; $packPitch = -2 }
+  'expressive' { $packRate = 1; $packPitch = 4 }
+  'crisp' { $packRate = 2; $packPitch = 1 }
+  default { }
+}
+
+$rate += $packRate
 
 if ($dynamic) {
   switch ($action) {
@@ -137,7 +198,27 @@ if ($dynamic) {
     default { }
   }
 
+  if ($packRate -ge 2) { $prosodyRate = 'fast' }
+  if ($packRate -le -1) { $prosodyRate = 'slow' }
+
+  $pitchPercent = 0
+  if ($prosodyPitch -match '([+-]?\\d+)') {
+    $pitchPercent = [int]$matches[1]
+  }
+  $pitchPercent += $packPitch
+  $prosodyPitch = "\${pitchPercent}%"
+
+  if ($naturalPauses) {
+    $text = $text -replace '\\s*->\\s*', ' to '
+  }
+
   $escaped = [System.Security.SecurityElement]::Escape($text)
+  if ($naturalPauses) {
+    $escaped = $escaped -replace ',', ', <break time="120ms"/>'
+    $escaped = $escaped -replace ';', '; <break time="140ms"/>'
+    $escaped = $escaped -replace ':', ': <break time="140ms"/>'
+    $escaped = $escaped -replace '\\.', '. <break time="180ms"/>'
+  }
   $lang = [string]$voiceLocale
   if ([string]::IsNullOrWhiteSpace($lang)) { $lang = 'en-IN' }
 
@@ -291,6 +372,7 @@ export class AudioManager {
   private getSpeechSpec(text: string, settings: CodeHearSettings, action: NarrationAction): SpawnSpec | undefined {
     const backend = this.resolveBackend(settings.speechBackend);
     const payload = this.buildSpeechPayload(text, settings, action);
+    const spokenText = insertNaturalPauses(text, payload.naturalSpeechPauses);
 
     if (backend === "powershell-sapi") {
       return {
@@ -302,7 +384,7 @@ export class AudioManager {
 
     if (backend === "say") {
       const speedWpm = clamp(
-        185 + (payload.baseRate + (payload.dynamicStyle ? actionRateDelta(action) : 0)) * 16,
+        185 + (payload.baseRate + voicePackRateDelta(payload.voicePack) + (payload.dynamicStyle ? actionRateDelta(action) : 0)) * 16,
         120,
         360,
       );
@@ -312,7 +394,7 @@ export class AudioManager {
         args.push("-v", payload.voiceName.trim());
       }
 
-      args.push(text);
+      args.push(spokenText);
 
       return {
         command: "say",
@@ -321,13 +403,18 @@ export class AudioManager {
     }
 
     if (backend === "espeak") {
-      const baseSpeed = 170 + (payload.baseRate + (payload.dynamicStyle ? actionRateDelta(action) : 0)) * 14;
-      const pitch = clamp(50 + (payload.dynamicStyle ? actionPitchDelta(action) : 0), 0, 99);
+      const baseSpeed =
+        170 + (payload.baseRate + voicePackRateDelta(payload.voicePack) + (payload.dynamicStyle ? actionRateDelta(action) : 0)) * 14;
+      const pitch = clamp(
+        50 + voicePackPitchDelta(payload.voicePack) + (payload.dynamicStyle ? actionPitchDelta(action) : 0),
+        0,
+        99,
+      );
       const voice = payload.voiceName.trim() || payload.voiceLocale.replace("_", "-").toLowerCase();
 
       return {
         command: "espeak",
-        args: ["-s", String(clamp(baseSpeed, 100, 320)), "-p", String(pitch), "-v", voice, text],
+        args: ["-s", String(clamp(baseSpeed, 100, 320)), "-p", String(pitch), "-v", voice, spokenText],
       };
     }
 
@@ -340,6 +427,8 @@ export class AudioManager {
       action,
       voiceLocale: settings.voiceLocale,
       voiceName: settings.voiceName,
+      voicePack: settings.voicePack,
+      naturalSpeechPauses: settings.naturalSpeechPauses,
       baseRate: settings.baseSpeechRate,
       volume: settings.baseSpeechVolume,
       dynamicStyle: settings.dynamicVoiceStyle,

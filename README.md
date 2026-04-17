@@ -66,6 +66,21 @@ Support meaning:
 - `codeHear.importProfile`
 - `codeHear.summarizeIntentLocal` (optional, local Ollama only)
 - `codeHear.setupLocalAiGuided`
+- `codeHear.setTaskMode`
+- `codeHear.startTask`
+- `codeHear.startDebugCopilotLoop`
+- `codeHear.explainCurrentStackFrame`
+- `codeHear.summarizeVariableChanges`
+- `codeHear.suggestNextBreakpoint`
+- `codeHear.speakCallStackBreadcrumb`
+- `codeHear.understandRepo`
+- `codeHear.reviewChangedFiles`
+- `codeHear.showProductivityMetrics`
+- `codeHear.showRecentLandmarks`
+- `codeHear.addBookmarkWithLabel`
+- `codeHear.jumpToBookmark`
+- `codeHear.runMacro`
+- `codeHear.selectVoicePackTheme`
 
 ## Settings
 
@@ -75,8 +90,13 @@ Key settings (all under `codeHear.*`):
 - `verbosityProfile`
 - `punctuationStyle`
 - `narrationThrottleMs`
+- `taskMode`
+- `taskModeAutoPreset`
 - `enableEarcons`
 - `radarEarconPatterns`
+- `voicePack`
+- `earconTheme`
+- `naturalSpeechPauses`
 - `syntaxIncompletePhrase`
 - `autoAnnounceSyntaxIssues`
 - `autoAnnounceChangedLines`
@@ -107,9 +127,20 @@ Key settings (all under `codeHear.*`):
 ## Accessibility Workflow Notes
 
 - Use `codeHear.keybindingPreset` to switch default bindings between `nvda-friendly`, `voiceover-friendly`, and `custom`.
+- Use `codeHear.setTaskMode` to switch between `read`, `debug`, `refactor`, and `pr-review` modes.
 - Enable `codeHear.pushToTalkMode` to silence auto cursor narration and speak only on explicit commands.
 - Use `codeHear.enterStickyCommandMode` for fast repeated actions without reopening the command palette.
 - Use `codeHear.exportProfile` and `codeHear.importProfile` to share team accessibility profiles.
+- Use `codeHear.voicePack`, `codeHear.earconTheme`, and `codeHear.naturalSpeechPauses` to make speech output feel less robotic.
+
+## Workflow Features
+
+- `CodeHear: Start Task` converts goals such as "find why login fails" into narrated step checkpoints.
+- `CodeHear: Start Debug Copilot Loop` runs a blind-first debug flow: next error, explanation, stack frame, variable changes, breakpoint suggestion, call stack breadcrumb.
+- `CodeHear: Understand This Repo` narrates architecture map, data flow path, hotspots, and entrypoints in about 60 seconds.
+- `CodeHear: Review Changed Files` narrates changed-file risk, security/performance smells, and review-first ordering.
+- `CodeHear: Show Productivity Metrics` reports benchmark-style scores for bug location speed, keypresses-to-target, orientation time, and error triage speed.
+- Session memory includes last 10 landmarks, bookmark labels, macro commands, and recovery hinting after unclean exits.
 
 ## Prerequisites
 
@@ -201,4 +232,5 @@ See `TROUBLESHOOTING.md` for:
 
 - Core CodeHear pipeline never requires cloud APIs.
 - Optional summarization command refuses non-local Ollama endpoints.
+- Local AI is used only for explicit, on-demand features (change summary, diagnostic explanation, intent ranking, repo overview narrative) and never for real-time cursor narration.
 - No hidden telemetry pipeline is included.

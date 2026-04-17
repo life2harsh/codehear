@@ -78,6 +78,7 @@ export class StructuralCommands {
     private readonly localAiService: LocalAiService,
     private readonly profileService: ProfileService,
     private readonly audioManager: AudioManager,
+    private readonly onCommandExecuted?: (commandId: string) => void,
   ) {}
 
   public register(context: vscode.ExtensionContext): void {
@@ -87,6 +88,7 @@ export class StructuralCommands {
       rememberAsLastAction = true,
     ): vscode.Disposable =>
       vscode.commands.registerCommand(commandId, async () => {
+        this.onCommandExecuted?.(commandId);
         if (rememberAsLastAction) {
           this.lastActionCommandId = commandId;
         }
@@ -487,10 +489,21 @@ export class StructuralCommands {
       diagnosticsCount,
     );
 
+    let message = this.orientationRadarService.formatOrientation(summary);
+    if (settings.taskMode === "debug") {
+      message = `Debug mode priority. Diagnostics ${summary.diagnostics}, loops ${summary.loops}. ${message}`;
+    } else if (settings.taskMode === "refactor") {
+      const changedLines = this.changeTracker.getChangedLines(editor.document.uri).length;
+      message = `Refactor mode priority. Unsaved changed lines ${changedLines}. ${message}`;
+    } else if (settings.taskMode === "pr-review") {
+      const changedLines = this.changeTracker.getChangedLines(editor.document.uri).length;
+      message = `PR review mode priority. Changed lines ${changedLines}, diagnostics ${summary.diagnostics}. ${message}`;
+    }
+
     await this.narrationService.narrate(
       {
         action: "describe",
-        fallbackMessage: this.orientationRadarService.formatOrientation(summary),
+        fallbackMessage: message,
         forceSpeak: true,
       },
       settings,
@@ -979,6 +992,7 @@ export class StructuralCommands {
     const context = resolution.context;
     const quick = [
       `Quick context.`,
+      this.taskModeHint(settings.taskMode),
       `${context.category} ${context.name}.`,
       `Line ${context.cursorLine}.`,
       context.parentCategory ? `Inside ${context.parentCategory} ${context.parentName ?? "current"}.` : "",
@@ -1257,5 +1271,21 @@ export class StructuralCommands {
     }
 
     return [...ranked, ...matches.slice(topCandidates.length)];
+  }
+
+  private taskModeHint(mode: CodeHearSettings["taskMode"]): string {
+    if (mode === "debug") {
+      return "Debug mode.";
+    }
+
+    if (mode === "refactor") {
+      return "Refactor mode.";
+    }
+
+    if (mode === "pr-review") {
+      return "PR review mode.";
+    }
+
+    return "Read mode.";
   }
 }

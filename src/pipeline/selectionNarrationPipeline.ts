@@ -5,6 +5,7 @@ import { Logger } from "../diagnostics/logger";
 import { NarrationService } from "../narration/narrationService";
 import { buildParseFallbackMessage } from "../narration/fallbackMessageBuilder";
 import { SemanticContextService } from "../semantic/semanticContextService";
+import { SemanticContext } from "../types/semantic";
 
 export class SelectionNarrationPipeline implements vscode.Disposable {
   private debounceHandle?: NodeJS.Timeout;
@@ -20,6 +21,7 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
     private readonly settingsProvider: () => CodeHearSettings,
     private readonly logger: Logger,
     private readonly changeTracker?: ChangeTracker,
+    private readonly onContextResolved?: (editor: vscode.TextEditor, context: SemanticContext) => void,
   ) {}
 
   public onSelectionChange(event: vscode.TextEditorSelectionChangeEvent): void {
@@ -117,6 +119,8 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
         settings,
       );
     }
+
+    this.onContextResolved?.(editor, resolution.context);
 
     await this.narrationService.narrate({ action: "cursor", context: resolution.context }, settings);
   }

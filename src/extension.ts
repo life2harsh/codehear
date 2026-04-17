@@ -11,6 +11,7 @@ import { LanguageRegistry } from "./config/languageRegistry";
 import { loadEffectiveSettings } from "./config/settings";
 import { CodeHearSettings } from "./config/types";
 import { StructuralCommands } from "./commands/structuralCommands";
+import { WorkflowCommands } from "./commands/workflowCommands";
 import { DiagnosticInsightService } from "./diagnostics/diagnosticInsightService";
 import { Logger } from "./diagnostics/logger";
 import { IntentQueryService } from "./intent/intentQueryService";
@@ -23,11 +24,18 @@ import { ProfileService } from "./profile/profileService";
 import { AliasResolver } from "./semantic/aliasResolver";
 import { ContextExtractor } from "./semantic/contextExtractor";
 import { SemanticContextService } from "./semantic/semanticContextService";
+import { DebugCopilotService } from "./workflows/debugCopilotService";
+import { PrReviewService } from "./workflows/prReviewService";
+import { ProductivityMetricsService } from "./workflows/productivityMetricsService";
+import { RepoInsightService } from "./workflows/repoInsightService";
+import { SessionMemoryService } from "./workflows/sessionMemoryService";
+import { TaskModeService } from "./workflows/taskModeService";
 
 let currentSettings: CodeHearSettings | undefined;
 
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
   const logger = new Logger();
+  logger.attachPersistentLog(context.globalStorageUri.fsPath);
   context.subscriptions.push(logger);
 
   const configLoader = new ConfigLoader(context.extensionPath, logger);
@@ -38,6 +46,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
       currentSettings = loadEffectiveSettings(runtimeConfig.defaultSettings);
       logger.setEnabled(currentSettings.enableDiagnostics);
       void vscode.commands.executeCommand("setContext", "codeHear.keybindingPreset", currentSettings.keybindingPreset);
+      void vscode.commands.executeCommand("setContext", "codeHear.taskMode", currentSettings.taskMode);
     }
     return currentSettings;
   };
@@ -59,6 +68,12 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
   const templateEngine = new TemplateEngine(runtimeConfig.narrationTemplates, runtimeConfig.profiles);
   const narrationService = new NarrationService(templateEngine, audioManager);
   const localAiService = new LocalAiService(logger);
+  const taskModeService = new TaskModeService();
+  const sessionMemoryService = new SessionMemoryService(context.workspaceState);
+  const metricsService = new ProductivityMetricsService(context.workspaceState);
+  const repoInsightService = new RepoInsightService(localAiService, logger);
+  const prReviewService = new PrReviewService(logger);
+  const debugCopilotService = new DebugCopilotService(semanticService);
 
   const structuralCommands = new StructuralCommands(
     semanticService,
@@ -74,8 +89,41 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     localAiService,
     profileService,
     audioManager,
+    (commandId) => {
+      metricsService.onCommandExecuted(commandId);
+      if (commandId === "codeHear.fileOrientationSummary") {
+        const editor = vscode.window.activeTextEditor;
+        if (editor) {
+          metricsService.onOrientationSummarized(editor.document.uri);
+        }
+      }
+
+      if (commandId === "codeHear.jumpToNextDiagnostic") {
+        metricsService.onDiagnosticJump();
+      }
+
+      if (commandId === "codeHear.explainCurrentDiagnostic") {
+        metricsService.onDiagnosticExplained();
+      }
+    },
   );
   structuralCommands.register(context);
+
+  const workflowCommands = new WorkflowCommands(
+    semanticService,
+    intentQueryService,
+    narrationService,
+    settingsProvider,
+    logger,
+    localAiService,
+    taskModeService,
+    sessionMemoryService,
+    metricsService,
+    repoInsightService,
+    prReviewService,
+    debugCopilotService,
+  );
+  workflowCommands.register(context);
 
   const localIntentCommand = new LocalIntentCommand(
     semanticService,
@@ -96,7 +144,24 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     settingsProvider,
     logger,
     changeTracker,
+    (editor, semanticContext) => {
+      sessionMemoryService.recordLandmark(editor, semanticContext);
+    },
   );
+
+  const startupSettings = settingsProvider();
+  const recoveryMessage = sessionMemoryService.getRecoveryMessage();
+  sessionMemoryService.markSessionStarted(startupSettings.taskMode);
+  if (recoveryMessage) {
+    void narrationService.narrate(
+      {
+        action: "describe",
+        fallbackMessage: recoveryMessage,
+        forceSpeak: true,
+      },
+      startupSettings,
+    );
+  }
 
   context.subscriptions.push(
     selectionPipeline,
@@ -112,6 +177,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
         currentSettings = loadEffectiveSettings(runtimeConfig.defaultSettings);
         logger.setEnabled(currentSettings.enableDiagnostics);
         void vscode.commands.executeCommand("setContext", "codeHear.keybindingPreset", currentSettings.keybindingPreset);
+        void vscode.commands.executeCommand("setContext", "codeHear.taskMode", currentSettings.taskMode);
+        sessionMemoryService.markHeartbeat(currentSettings.taskMode);
         logger.info("CodeHear settings reloaded from workspace configuration.");
       }
     }),
@@ -122,13 +189,18 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     vscode.window.onDidChangeActiveTextEditor((editor) => {
       const settings = settingsProvider();
       if (!editor || !settings.autoFileOrientationOnOpen) {
+        if (editor) {
+          metricsService.onFileActivated(editor.document.uri);
+        }
         return;
       }
 
+      metricsService.onFileActivated(editor.document.uri);
       void structuralCommands.fileOrientationSummary(editor);
     }),
     {
       dispose: () => {
+        sessionMemoryService.markCleanExit();
         narrationService.stop();
         parserService.dispose();
         changeTracker.dispose();

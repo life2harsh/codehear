@@ -36,6 +36,12 @@ export type VerbosityProfileName =
 
 export type PunctuationStyle = "none" | "standard" | "all";
 
+export type TaskMode = "read" | "debug" | "refactor" | "pr-review";
+
+export type VoicePack = "natural" | "calm" | "expressive" | "crisp";
+
+export type EarconTheme = "default" | "soft" | "minimal" | "off";
+
 export type ScreenReaderCoexistenceMode = "off" | "balanced" | "strict";
 
 export type KeybindingPreset = "nvda-friendly" | "voiceover-friendly" | "custom";
@@ -58,8 +64,13 @@ export interface CodeHearSettings {
   quickMoveDebounceMs: number;
   minRepeatIntervalMs: number;
   narrationThrottleMs: number;
+  taskMode: TaskMode;
+  taskModeAutoPreset: boolean;
   verbosityProfile: VerbosityProfileName;
   punctuationStyle: PunctuationStyle;
+  voicePack: VoicePack;
+  earconTheme: EarconTheme;
+  naturalSpeechPauses: boolean;
   enableEarcons: boolean;
   includeCursorLocation: boolean;
   includeScopePath: boolean;

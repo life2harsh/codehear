@@ -29,6 +29,36 @@ const normalizePunctuationStyle = (
   return fallback;
 };
 
+const normalizeTaskMode = (value: string, fallback: CodeHearSettings["taskMode"]): CodeHearSettings["taskMode"] => {
+  if (value === "read" || value === "debug" || value === "refactor" || value === "pr-review") {
+    return value;
+  }
+
+  return fallback;
+};
+
+const normalizeVoicePack = (
+  value: string,
+  fallback: CodeHearSettings["voicePack"],
+): CodeHearSettings["voicePack"] => {
+  if (value === "natural" || value === "calm" || value === "expressive" || value === "crisp") {
+    return value;
+  }
+
+  return fallback;
+};
+
+const normalizeEarconTheme = (
+  value: string,
+  fallback: CodeHearSettings["earconTheme"],
+): CodeHearSettings["earconTheme"] => {
+  if (value === "default" || value === "soft" || value === "minimal" || value === "off") {
+    return value;
+  }
+
+  return fallback;
+};
+
 const normalizeCoexistenceMode = (
   value: string,
   fallback: CodeHearSettings["screenReaderCoexistenceMode"],
@@ -79,6 +109,11 @@ export const loadEffectiveSettings = (defaults: CodeHearSettings): CodeHearSetti
       0,
       10000,
     ),
+    taskMode: normalizeTaskMode(
+      config.get<string>("taskMode", defaults.taskMode),
+      defaults.taskMode,
+    ),
+    taskModeAutoPreset: config.get<boolean>("taskModeAutoPreset", defaults.taskModeAutoPreset),
     verbosityProfile: normalizeVerbosity(
       config.get<string>("verbosityProfile", defaults.verbosityProfile),
       defaults.verbosityProfile,
@@ -87,6 +122,15 @@ export const loadEffectiveSettings = (defaults: CodeHearSettings): CodeHearSetti
       config.get<string>("punctuationStyle", defaults.punctuationStyle),
       defaults.punctuationStyle,
     ),
+    voicePack: normalizeVoicePack(
+      config.get<string>("voicePack", defaults.voicePack),
+      defaults.voicePack,
+    ),
+    earconTheme: normalizeEarconTheme(
+      config.get<string>("earconTheme", defaults.earconTheme),
+      defaults.earconTheme,
+    ),
+    naturalSpeechPauses: config.get<boolean>("naturalSpeechPauses", defaults.naturalSpeechPauses),
     enableEarcons: config.get<boolean>("enableEarcons", defaults.enableEarcons),
     includeCursorLocation: config.get<boolean>("includeCursorLocation", defaults.includeCursorLocation),
     includeScopePath: config.get<boolean>("includeScopePath", defaults.includeScopePath),

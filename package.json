@@ -45,7 +45,22 @@
     "onCommand:codeHear.quickContext",
     "onCommand:codeHear.exportProfile",
     "onCommand:codeHear.importProfile",
-    "onCommand:codeHear.setupLocalAiGuided"
+    "onCommand:codeHear.setupLocalAiGuided",
+    "onCommand:codeHear.setTaskMode",
+    "onCommand:codeHear.startTask",
+    "onCommand:codeHear.startDebugCopilotLoop",
+    "onCommand:codeHear.explainCurrentStackFrame",
+    "onCommand:codeHear.summarizeVariableChanges",
+    "onCommand:codeHear.suggestNextBreakpoint",
+    "onCommand:codeHear.speakCallStackBreadcrumb",
+    "onCommand:codeHear.understandRepo",
+    "onCommand:codeHear.reviewChangedFiles",
+    "onCommand:codeHear.showProductivityMetrics",
+    "onCommand:codeHear.showRecentLandmarks",
+    "onCommand:codeHear.addBookmarkWithLabel",
+    "onCommand:codeHear.jumpToBookmark",
+    "onCommand:codeHear.runMacro",
+    "onCommand:codeHear.selectVoicePackTheme"
   ],
   "contributes": {
     "commands": [
@@ -156,6 +171,66 @@
       {
         "command": "codeHear.setupLocalAiGuided",
         "title": "CodeHear: Setup Local AI Guided"
+      },
+      {
+        "command": "codeHear.setTaskMode",
+        "title": "CodeHear: Set Task Mode"
+      },
+      {
+        "command": "codeHear.startTask",
+        "title": "CodeHear: Start Task"
+      },
+      {
+        "command": "codeHear.startDebugCopilotLoop",
+        "title": "CodeHear: Start Debug Copilot Loop"
+      },
+      {
+        "command": "codeHear.explainCurrentStackFrame",
+        "title": "CodeHear: Explain Current Stack Frame"
+      },
+      {
+        "command": "codeHear.summarizeVariableChanges",
+        "title": "CodeHear: Summarize Variable Changes"
+      },
+      {
+        "command": "codeHear.suggestNextBreakpoint",
+        "title": "CodeHear: Suggest Next Breakpoint"
+      },
+      {
+        "command": "codeHear.speakCallStackBreadcrumb",
+        "title": "CodeHear: Speak Call Stack Breadcrumb"
+      },
+      {
+        "command": "codeHear.understandRepo",
+        "title": "CodeHear: Understand This Repo"
+      },
+      {
+        "command": "codeHear.reviewChangedFiles",
+        "title": "CodeHear: Review Changed Files"
+      },
+      {
+        "command": "codeHear.showProductivityMetrics",
+        "title": "CodeHear: Show Productivity Metrics"
+      },
+      {
+        "command": "codeHear.showRecentLandmarks",
+        "title": "CodeHear: Show Recent Landmarks"
+      },
+      {
+        "command": "codeHear.addBookmarkWithLabel",
+        "title": "CodeHear: Add Bookmark With Label"
+      },
+      {
+        "command": "codeHear.jumpToBookmark",
+        "title": "CodeHear: Jump To Bookmark"
+      },
+      {
+        "command": "codeHear.runMacro",
+        "title": "CodeHear: Run Macro"
+      },
+      {
+        "command": "codeHear.selectVoicePackTheme",
+        "title": "CodeHear: Select Voice Pack And Earcon Theme"
       }
     ],
     "keybindings": [
@@ -309,6 +384,42 @@
         "command": "codeHear.enterStickyCommandMode",
         "key": "ctrl+cmd+m",
         "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
+        "command": "codeHear.startTask",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+ctrl+t",
+        "when": "editorTextFocus && codeHear.taskMode == 'read'"
+      },
+      {
+        "command": "codeHear.startDebugCopilotLoop",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+ctrl+g",
+        "when": "editorTextFocus && codeHear.taskMode == 'debug'"
+      },
+      {
+        "command": "codeHear.reviewChangedFiles",
+        "key": "ctrl+alt+v",
+        "mac": "cmd+ctrl+v",
+        "when": "editorTextFocus && codeHear.taskMode == 'pr-review'"
+      },
+      {
+        "command": "codeHear.runMacro",
+        "key": "ctrl+alt+x",
+        "mac": "cmd+ctrl+x",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.jumpToBookmark",
+        "key": "ctrl+alt+z",
+        "mac": "cmd+ctrl+z",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.showRecentLandmarks",
+        "key": "ctrl+alt+h",
+        "mac": "cmd+ctrl+h",
+        "when": "editorTextFocus"
       }
     ],
     "configuration": {
@@ -341,6 +452,22 @@
           "minimum": 0,
           "maximum": 10000,
           "description": "Throttle window for deduplicating repeated narration of the same structural node."
+        },
+        "codeHear.taskMode": {
+          "type": "string",
+          "enum": [
+            "read",
+            "debug",
+            "refactor",
+            "pr-review"
+          ],
+          "default": "read",
+          "description": "Current workflow mode. Changes narration priorities, helper summaries, and task-oriented shortcuts."
+        },
+        "codeHear.taskModeAutoPreset": {
+          "type": "boolean",
+          "default": true,
+          "description": "When changing task mode, also apply recommended narration preset settings."
         },
         "codeHear.verbosityProfile": {
           "type": "string",
@@ -469,6 +596,33 @@
           "type": "boolean",
           "default": true,
           "description": "Apply action-based prosody/rate variation to make narration less robotic."
+        },
+        "codeHear.voicePack": {
+          "type": "string",
+          "enum": [
+            "natural",
+            "calm",
+            "expressive",
+            "crisp"
+          ],
+          "default": "natural",
+          "description": "Voice behavior profile for pacing and emphasis to make narration feel more natural."
+        },
+        "codeHear.earconTheme": {
+          "type": "string",
+          "enum": [
+            "default",
+            "soft",
+            "minimal",
+            "off"
+          ],
+          "default": "default",
+          "description": "Earcon style profile. Soft and minimal reduce cue intensity; off disables earcon mapping."
+        },
+        "codeHear.naturalSpeechPauses": {
+          "type": "boolean",
+          "default": true,
+          "description": "Insert short natural pauses between clauses to reduce robotic speech pacing."
         },
         "codeHear.baseSpeechRate": {
           "type": "number",

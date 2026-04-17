@@ -5,10 +5,35 @@ import { AudioManager, EarconKind } from "../audio/audioManager";
 
 const pickEarcon = (
   action: NarrationRequest["action"],
+  settings: CodeHearSettings,
   override?: NarrationRequest["earconOverride"],
 ): EarconKind | undefined => {
+  if (settings.earconTheme === "off") {
+    return undefined;
+  }
+
   if (override) {
     return override;
+  }
+
+  if (settings.earconTheme === "minimal") {
+    if (action === "select") {
+      return "swoosh";
+    }
+    if (action === "error" || action === "unsupported") {
+      return "pop";
+    }
+    return undefined;
+  }
+
+  if (settings.earconTheme === "soft") {
+    if (action === "select") {
+      return "pop";
+    }
+    if (action === "error" || action === "unsupported") {
+      return "swoosh";
+    }
+    return "tick";
   }
 
   if (action === "cursor") {
@@ -24,6 +49,14 @@ const pickEarcon = (
 };
 
 const sanitizeSpaces = (value: string): string => value.replace(/\s+/g, " ").trim();
+
+const humanizeForSpeech = (value: string): string =>
+  sanitizeSpaces(
+    value
+      .replace(/\s*->\s*/g, " to ")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/_/g, " "),
+  );
 
 const applyPunctuationStyle = (value: string, style: CodeHearSettings["punctuationStyle"]): string => {
   if (style === "standard") {
@@ -75,7 +108,7 @@ export class NarrationService {
         includeScopePath: settings.includeScopePath,
       },
     );
-    const phrase = applyPunctuationStyle(rawPhrase, settings.punctuationStyle);
+    const phrase = humanizeForSpeech(applyPunctuationStyle(rawPhrase, settings.punctuationStyle));
 
     const now = Date.now();
     const dedupeKey =
@@ -97,7 +130,12 @@ export class NarrationService {
     this.lastDedupeKey = dedupeKey;
     this.lastSpokenAt = now;
 
-    await this.audioManager.speak(phrase, settings, request.action, pickEarcon(request.action, request.earconOverride));
+    await this.audioManager.speak(
+      phrase,
+      settings,
+      request.action,
+      pickEarcon(request.action, settings, request.earconOverride),
+    );
     return phrase;
   }
 
@@ -106,7 +144,7 @@ export class NarrationService {
       return undefined;
     }
 
-    const phrase = applyPunctuationStyle(this.lastPhrase, settings.punctuationStyle);
+    const phrase = humanizeForSpeech(applyPunctuationStyle(this.lastPhrase, settings.punctuationStyle));
     this.lastSpokenAt = Date.now();
     await this.audioManager.speak(phrase, settings, "describe", "pop");
     return phrase;

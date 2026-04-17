@@ -42,6 +42,20 @@
 | Any supported | Diagnostic explain mode | Run `codeHear.explainCurrentDiagnostic` | Speaks deterministic explanation with optional local AI enhancement |
 | Any supported | Intent query | Run `codeHear.intentQuery`, ask natural query, select result action | Ranked results are presented; user can jump or read summary |
 | Any supported | Call path narration | Run `codeHear.speakCallPath` on callable symbol | Best-effort caller -> callee narration with confidence phrase |
+| Any supported | Task mode switch | Run `codeHear.setTaskMode` across all 4 modes | Context key updates and mode priority narration changes |
+| Any supported | Goal-driven task assistant | Run `codeHear.startTask` with bug/flow/refactor prompts | Step list is narrated and checkpoints are spoken while navigating |
+| Any supported | Debug copilot loop | Run `codeHear.startDebugCopilotLoop` while paused in debugger | Diagnostic + stack + mutation + breakpoint + callstack narration sequence completes |
+| Any supported | Stack frame narration | Run `codeHear.explainCurrentStackFrame` in active debug session | Current frame function/file/line are spoken with fallback when unavailable |
+| Any supported | Variable mutation summary | Run `codeHear.summarizeVariableChanges` | Current-scope mutation counts are narrated |
+| Any supported | Breakpoint suggestion | Run `codeHear.suggestNextBreakpoint` | Suggested line and reason are narrated |
+| Any supported | Call stack breadcrumb | Run `codeHear.speakCallStackBreadcrumb` in debugger | Frame breadcrumb is spoken or adapter fallback message |
+| Any supported | Repo onboarding | Run `codeHear.understandRepo` | Architecture/data-flow/hotspots/entrypoints output + narration is produced |
+| Any supported | PR review mode | Run `codeHear.reviewChangedFiles` on dirty repo | Changed-file risk levels and review-first list are narrated |
+| Any supported | Productivity metrics | Run `codeHear.showProductivityMetrics` after a task session | Benchmark-style metrics summary appears with chart-like bars |
+| Any supported | Recent landmarks memory | Navigate around then run `codeHear.showRecentLandmarks` | Last 10 landmarks are listed and jump works |
+| Any supported | Bookmark labels | Run `codeHear.addBookmarkWithLabel` then `codeHear.jumpToBookmark` | Spoken bookmark workflow works end-to-end |
+| Any supported | Macro execution | Run `codeHear.runMacro` | Macro steps execute and checkpoint narration is spoken |
+| Any supported | Voice/earcon personalization | Run `codeHear.selectVoicePackTheme` and speak commands | Speech pacing and earcon profile behavior updates |
 | Any supported | Profile export/import | Run `codeHear.exportProfile`, then `codeHear.importProfile` | JSON profile is written and reapplied successfully |
 | Any supported | Diagnostics | Enable diagnostics and exercise commands | Output channel logs parser/backend events |
 | Any supported + Ollama local | Local summarize command success | Start Ollama, run command | Speaks one-sentence local summary |
