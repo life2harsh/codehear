@@ -48,7 +48,7 @@ export class LocalIntentCommand {
         await this.narrationService.narrate(
           {
             action: "describe",
-            fallbackMessage: "Using local AI summary.",
+            fallbackMessage: "Using local AI reasoning.",
             forceSpeak: true,
           },
           settings,

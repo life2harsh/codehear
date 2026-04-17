@@ -37,16 +37,18 @@ export class CallPathService {
   public async resolveCallPath(editor: vscode.TextEditor, position: vscode.Position): Promise<CallPathResult> {
     const callee = await this.findEnclosingSymbol(editor.document, position);
     const calleeName = callee?.name ?? this.wordAt(editor.document, position) ?? "current symbol";
+    const referenceAnchor = callee?.selectionRange.start ?? position;
 
     const references = await vscode.commands.executeCommand<vscode.Location[]>(
       "vscode.executeReferenceProvider",
       editor.document.uri,
-      position,
+      referenceAnchor,
     );
 
     const usableReferences = (references ?? []).filter(
       (reference) =>
-        reference.uri.toString() !== editor.document.uri.toString() || !reference.range.contains(position),
+        reference.uri.toString() !== editor.document.uri.toString() ||
+        (!reference.range.contains(referenceAnchor) && !reference.range.contains(position)),
     );
 
     if (!usableReferences.length) {

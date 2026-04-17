@@ -3,8 +3,8 @@
 ## Matrix
 
 | Language | Feature | Steps | Expected narration / behavior |
-|---|---|---|---|
-| JavaScript | Cursor narration in function | Open JS file, place cursor in function body | "Function <name> taking <n> arguments" + parent/sibling/range depending profile |
+| --- | --- | --- | --- |
+| JavaScript | Cursor narration in function | Open JS file, place cursor in function body | "Function [name] taking [n] arguments" + parent/sibling/range depending profile |
 | JavaScript | `moveParent` | Place cursor inside nested if block, run command | Cursor moves to parent AST node start and speaks updated context |
 | JavaScript | `moveNextSibling` / `movePreviousSibling` | Place cursor on first/last sibling and run command | Moves when sibling exists, edge says no next/previous sibling |
 | JavaScript | `selectCurrentBlock` | Place cursor in function and run command | Selection spans node range and speaks selected block phrase |
@@ -62,3 +62,17 @@
 | Any supported + Ollama local | Guided local AI setup | Run `codeHear.setupLocalAiGuided` | Service health is checked, model picker appears, selected model is saved |
 | Any supported + Ollama local | Ollama missing model | Use unknown model and run command | Clear model-missing guidance |
 | Any supported + Ollama local | Remote endpoint blocked | Set non-local endpoint and run command | Command fails with strict local-only boundary message |
+
+## Required Accessibility QA Checklist
+
+| Scenario | Steps | Expected |
+| --- | --- | --- |
+| Blind keyboard-only flow | Set keybinding preset, navigate using structural commands only | Full workflow possible without pointer interaction |
+| Low-vision focus flow | Switch to `focushear`, set minimal or standard verbosity, run orientation + radar | Concise context narration with reduced clutter |
+| NVDA coexistence | Enable NVDA, set coexistence mode to balanced/strict, navigate quickly | No disruptive overlap patterns, commands remain responsive |
+| VoiceOver coexistence | Enable VoiceOver, use voiceover-friendly preset, run sticky mode loop | Narration remains usable with reduced collisions |
+| Push-to-talk | Enable `pushToTalk`, move cursor, trigger explicit commands | Automatic narration muted, explicit narration works |
+| Sticky mode speed workflow | Enter sticky mode, run repeated actions, exit via command | Repeated command loop works and exits cleanly |
+| Malformed code typing flow | Introduce syntax break while typing | Syntax guidance spoken, nearest-valid navigation remains stable |
+| Ollama unavailable flow | Stop Ollama, run local AI commands | Deterministic fallback + actionable fix hint spoken |
+| Mode switch by voice flow | Run `codeHear.switchModeByVoice`, type/speak mode phrases | Mode switches with confirmation or disambiguation pick |

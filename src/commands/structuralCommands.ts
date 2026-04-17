@@ -79,6 +79,7 @@ export class StructuralCommands {
     private readonly profileService: ProfileService,
     private readonly audioManager: AudioManager,
     private readonly onCommandExecuted?: (commandId: string) => void,
+    private readonly activeModeProvider?: () => string,
   ) {}
 
   public register(context: vscode.ExtensionContext): void {
@@ -117,6 +118,7 @@ export class StructuralCommands {
       registerCommand("codeHear.summarizeFunctionChangesSinceSave", async () => this.summarizeFunctionChangesSinceSave()),
       registerCommand("codeHear.speakCallPath", async () => this.speakCallPath()),
       registerCommand("codeHear.enterStickyCommandMode", async () => this.enterStickyCommandMode(), false),
+      registerCommand("codeHear.exitStickyCommandMode", async () => this.exitStickyCommandMode(), false),
       registerCommand("codeHear.repeatLastAction", async () => this.repeatLastAction(), false),
       registerCommand("codeHear.quickContext", async () => this.quickContext()),
       registerCommand("codeHear.exportProfile", async () => this.exportProfile()),
@@ -974,6 +976,33 @@ export class StructuralCommands {
     await vscode.commands.executeCommand(this.lastActionCommandId);
   }
 
+  private async exitStickyCommandMode(): Promise<void> {
+    const settings = this.settingsProvider();
+
+    if (!this.stickyModeActive) {
+      await this.narrationService.narrate(
+        {
+          action: "error",
+          fallbackMessage: "Sticky command mode is not active.",
+        },
+        settings,
+      );
+      return;
+    }
+
+    this.stickyModeActive = false;
+    await vscode.commands.executeCommand("setContext", "codeHear.stickyMode", false);
+
+    await this.narrationService.narrate(
+      {
+        action: "describe",
+        fallbackMessage: "Sticky command mode disabled.",
+        forceSpeak: true,
+      },
+      settings,
+    );
+  }
+
   private async quickContext(): Promise<void> {
     const editor = vscode.window.activeTextEditor;
     const settings = this.settingsProvider();
@@ -990,8 +1019,10 @@ export class StructuralCommands {
     }
 
     const context = resolution.context;
+    const ecosystemMode = this.activeModeProvider?.() ?? settings.modeDefault;
     const quick = [
       `Quick context.`,
+      this.ecosystemModeHint(ecosystemMode),
       this.taskModeHint(settings.taskMode),
       `${context.category} ${context.name}.`,
       `Line ${context.cursorLine}.`,
@@ -1167,7 +1198,7 @@ export class StructuralCommands {
         await this.narrationService.narrate(
           {
             action: "describe",
-            fallbackMessage: "Using local AI summary.",
+            fallbackMessage: "Using local AI reasoning.",
             forceSpeak: true,
           },
           settings,
@@ -1287,5 +1318,25 @@ export class StructuralCommands {
     }
 
     return "Read mode.";
+  }
+
+  private ecosystemModeHint(mode: string): string {
+    if (mode === "focushear") {
+      return "FocusHear mode.";
+    }
+
+    if (mode === "debughear") {
+      return "DebugHear mode.";
+    }
+
+    if (mode === "reviewhear") {
+      return "ReviewHear mode.";
+    }
+
+    if (mode === "repohear") {
+      return "RepoHear mode.";
+    }
+
+    return "IDE mode.";
   }
 }

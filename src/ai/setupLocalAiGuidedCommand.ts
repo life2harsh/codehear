@@ -22,7 +22,7 @@ export class SetupLocalAiGuidedCommand {
     await this.narrationService.narrate(
       {
         action: "describe",
-        fallbackMessage: "Local AI guided setup started. Checking local Ollama service.",
+        fallbackMessage: "Starting local AI setup. Checking local Ollama service.",
       },
       settings,
     );
@@ -33,7 +33,7 @@ export class SetupLocalAiGuidedCommand {
         {
           action: "error",
           fallbackMessage:
-            `Local AI setup blocked: ${health.message}. Install Ollama from ollama dot com and start it with: ollama serve.`,
+            `Local AI setup blocked: ${health.message}. Install from https://ollama.com/download, then run: ollama serve. Windows install via winget: winget install Ollama.Ollama.`,
         },
         settings,
       );
@@ -93,11 +93,31 @@ export class SetupLocalAiGuidedCommand {
     await config.update("localAI.baseUrl", settings.localAI.baseUrl, vscode.ConfigurationTarget.Workspace);
     await config.update("localAI.model", selectedModel, vscode.ConfigurationTarget.Workspace);
 
-    const updatedSettings = this.settingsProvider();
+    let quickTest = "Quick test unavailable.";
+    const updatedSettings: CodeHearSettings = {
+      ...settings,
+      localAI: {
+        ...settings.localAI,
+        enabled: true,
+        provider: "ollama",
+        baseUrl: settings.localAI.baseUrl,
+        model: selectedModel,
+      },
+    };
+    try {
+      const result = await this.localAiService.generate("Reply with only: local ai ready", updatedSettings, {
+        maxTokens: 24,
+        temperature: 0,
+      });
+      quickTest = `Quick test result: ${result.trim()}`;
+    } catch {
+      quickTest = "Quick test skipped due to service response error.";
+    }
+
     await this.narrationService.narrate(
       {
         action: "describe",
-        fallbackMessage: `Local AI setup complete. Selected model ${selectedModel}.`,
+        fallbackMessage: `Local AI setup complete. Selected model ${selectedModel}. ${quickTest}`,
       },
       updatedSettings,
     );

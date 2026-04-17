@@ -16,12 +16,86 @@ export interface PrReviewReport {
   narration: string;
 }
 
-interface DiffStat {
+export interface DiffStat {
   added: number;
   deleted: number;
 }
 
 const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".py", ".java", ".c", ".cpp"]);
+
+const normalizeGitPath = (value: string): string => {
+  const trimmed = value.trim();
+  if (!(trimmed.startsWith("\"") && trimmed.endsWith("\""))) {
+    return trimmed;
+  }
+
+  const inner = trimmed.slice(1, -1);
+  return inner.replace(/\\"/g, "\"").replace(/\\\\/g, "\\");
+};
+
+export const parseStatusChangedFiles = (output: string): string[] => {
+  const files: string[] = [];
+  const seen = new Set<string>();
+
+  for (const line of output.split(/\r?\n/)) {
+    if (!line.trim()) {
+      continue;
+    }
+
+    const payload = line.length > 3 ? line.slice(3) : "";
+    const candidate = payload.includes(" -> ") ? payload.split(" -> ").pop() ?? "" : payload;
+    const normalized = normalizeGitPath(candidate);
+
+    if (!normalized || seen.has(normalized)) {
+      continue;
+    }
+
+    seen.add(normalized);
+    files.push(normalized);
+  }
+
+  return files;
+};
+
+export const parseDiffStats = (output: string): Map<string, DiffStat> => {
+  const result = new Map<string, DiffStat>();
+
+  for (const line of output.split(/\r?\n/)) {
+    if (!line.trim()) {
+      continue;
+    }
+
+    const parts = line.split(/\t+/);
+    if (parts.length < 3) {
+      continue;
+    }
+
+    const addedRaw = parts[0];
+    const deletedRaw = parts[1];
+    const filePathRaw = parts[parts.length - 1];
+    const filePath = normalizeGitPath(filePathRaw ?? "");
+    if (!filePath) {
+      continue;
+    }
+
+    result.set(filePath, {
+      added: Number.parseInt(addedRaw, 10) || 0,
+      deleted: Number.parseInt(deletedRaw, 10) || 0,
+    });
+  }
+
+  return result;
+};
+
+const mergeDiffStats = (target: Map<string, DiffStat>, source: Map<string, DiffStat>): void => {
+  for (const [file, stat] of source.entries()) {
+    const previous = target.get(file) ?? { added: 0, deleted: 0 };
+    target.set(file, {
+      added: previous.added + stat.added,
+      deleted: previous.deleted + stat.deleted,
+    });
+  }
+};
 
 export class PrReviewService {
   public constructor(private readonly logger: Logger) {}
@@ -77,15 +151,7 @@ export class PrReviewService {
         encoding: "utf-8",
       });
 
-      return output
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-          const renamed = line.includes(" -> ") ? line.split(" -> ").pop() ?? "" : line.slice(3);
-          return renamed.trim();
-        })
-        .filter(Boolean);
+      return parseStatusChangedFiles(output);
     } catch (error) {
       this.logger.warn(`Could not query changed files via git: ${error instanceof Error ? error.message : String(error)}`);
       return [];
@@ -95,30 +161,31 @@ export class PrReviewService {
   private getDiffStats(rootPath: string): Map<string, DiffStat> {
     const result = new Map<string, DiffStat>();
 
-    try {
-      const output = execFileSync("git", ["diff", "--numstat", "--"], {
-        cwd: rootPath,
-        stdio: ["ignore", "pipe", "ignore"],
-        encoding: "utf-8",
-      });
+    const queries: Array<{ args: string[]; label: string }> = [
+      {
+        args: ["diff", "--numstat", "--"],
+        label: "unstaged",
+      },
+      {
+        args: ["diff", "--cached", "--numstat", "--"],
+        label: "staged",
+      },
+    ];
 
-      for (const line of output.split(/\r?\n/)) {
-        if (!line.trim()) {
-          continue;
-        }
-
-        const [addedRaw, deletedRaw, filePath] = line.split(/\t+/);
-        if (!filePath) {
-          continue;
-        }
-
-        result.set(filePath.trim(), {
-          added: Number.parseInt(addedRaw, 10) || 0,
-          deleted: Number.parseInt(deletedRaw, 10) || 0,
+    for (const query of queries) {
+      try {
+        const output = execFileSync("git", query.args, {
+          cwd: rootPath,
+          stdio: ["ignore", "pipe", "ignore"],
+          encoding: "utf-8",
         });
+
+        mergeDiffStats(result, parseDiffStats(output));
+      } catch (error) {
+        this.logger.warn(
+          `Could not query git numstat (${query.label}): ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
-    } catch (error) {
-      this.logger.warn(`Could not query git numstat: ${error instanceof Error ? error.message : String(error)}`);
     }
 
     return result;

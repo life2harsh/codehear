@@ -1,0 +1,10 @@
+{
+  "codeHear.localAI.enabled": true,
+  "codeHear.localAI.provider": "ollama",
+  "codeHear.localAI.baseUrl": "http://localhost:11434",
+  "codeHear.localAI.model": "llama3.2:latest",
+  "codeHear.localAI.timeoutMs": 8000,
+  "codeHear.localAI.maxTokens": 220,
+  "codeHear.localAI.temperature": 0.2,
+  "codeHear.localAI.spokenNoticeEnabled": true
+}

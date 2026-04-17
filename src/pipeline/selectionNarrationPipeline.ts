@@ -72,6 +72,18 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
       clearTimeout(this.debounceHandle);
       this.debounceHandle = undefined;
     }
+
+    this.lastChangedLineAnnouncementByDocument.clear();
+    this.lastAutoPositionByDocument.clear();
+  }
+
+  public clearChangedLineMemory(documentUri?: vscode.Uri): void {
+    if (!documentUri) {
+      this.lastChangedLineAnnouncementByDocument.clear();
+      return;
+    }
+
+    this.lastChangedLineAnnouncementByDocument.delete(documentUri.toString());
   }
 
   private async processSelection(

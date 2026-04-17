@@ -12,6 +12,17 @@ class Range {
     public readonly start: Position,
     public readonly end: Position,
   ) {}
+
+  public contains(position: Position): boolean {
+    const startsBefore =
+      position.line > this.start.line ||
+      (position.line === this.start.line && position.character >= this.start.character);
+    const endsAfter =
+      position.line < this.end.line ||
+      (position.line === this.end.line && position.character <= this.end.character);
+
+    return startsBefore && endsAfter;
+  }
 }
 
 class Selection extends Range {
@@ -32,6 +43,11 @@ const vscodeMock = {
   TextEditorRevealType: {
     InCenterIfOutsideViewport: 0,
   },
+  ConfigurationTarget: {
+    Global: 1,
+    Workspace: 2,
+    WorkspaceFolder: 3,
+  },
   window: {
     createOutputChannel: () => ({
       appendLine: () => undefined,
@@ -43,10 +59,12 @@ const vscodeMock = {
   workspace: {
     getConfiguration: () => ({
       get: (_key: string, fallback: unknown) => fallback,
+      update: async () => undefined,
     }),
   },
   commands: {
     registerCommand: () => ({ dispose: () => undefined }),
+    executeCommand: async () => undefined,
   },
 };
 

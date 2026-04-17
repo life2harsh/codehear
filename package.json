@@ -18,49 +18,7 @@
     "onLanguage:python",
     "onLanguage:java",
     "onLanguage:c",
-    "onLanguage:cpp",
-    "onCommand:codeHear.moveParent",
-    "onCommand:codeHear.moveNextSibling",
-    "onCommand:codeHear.movePreviousSibling",
-    "onCommand:codeHear.selectCurrentBlock",
-    "onCommand:codeHear.describeCurrentContext",
-    "onCommand:codeHear.summarizeIntentLocal",
-    "onCommand:codeHear.repeatLastAnnouncement",
-    "onCommand:codeHear.spellCurrentToken",
-    "onCommand:codeHear.speakBreadcrumbPath",
-    "onCommand:codeHear.moveFirstChild",
-    "onCommand:codeHear.jumpNextFunction",
-    "onCommand:codeHear.jumpNextClass",
-    "onCommand:codeHear.jumpNextLoop",
-    "onCommand:codeHear.jumpNextErrorNode",
-    "onCommand:codeHear.fileOrientationSummary",
-    "onCommand:codeHear.audioRadar",
-    "onCommand:codeHear.jumpToNextDiagnostic",
-    "onCommand:codeHear.explainCurrentDiagnostic",
-    "onCommand:codeHear.intentQuery",
-    "onCommand:codeHear.summarizeFunctionChangesSinceSave",
-    "onCommand:codeHear.speakCallPath",
-    "onCommand:codeHear.enterStickyCommandMode",
-    "onCommand:codeHear.repeatLastAction",
-    "onCommand:codeHear.quickContext",
-    "onCommand:codeHear.exportProfile",
-    "onCommand:codeHear.importProfile",
-    "onCommand:codeHear.setupLocalAiGuided",
-    "onCommand:codeHear.setTaskMode",
-    "onCommand:codeHear.startTask",
-    "onCommand:codeHear.startDebugCopilotLoop",
-    "onCommand:codeHear.explainCurrentStackFrame",
-    "onCommand:codeHear.summarizeVariableChanges",
-    "onCommand:codeHear.suggestNextBreakpoint",
-    "onCommand:codeHear.speakCallStackBreadcrumb",
-    "onCommand:codeHear.understandRepo",
-    "onCommand:codeHear.reviewChangedFiles",
-    "onCommand:codeHear.showProductivityMetrics",
-    "onCommand:codeHear.showRecentLandmarks",
-    "onCommand:codeHear.addBookmarkWithLabel",
-    "onCommand:codeHear.jumpToBookmark",
-    "onCommand:codeHear.runMacro",
-    "onCommand:codeHear.selectVoicePackTheme"
+    "onLanguage:cpp"
   ],
   "contributes": {
     "commands": [
@@ -153,8 +111,28 @@
         "title": "CodeHear: Enter Sticky Command Mode"
       },
       {
+        "command": "codeHear.exitStickyCommandMode",
+        "title": "CodeHear: Exit Sticky Command Mode"
+      },
+      {
         "command": "codeHear.repeatLastAction",
         "title": "CodeHear: Repeat Last Action"
+      },
+      {
+        "command": "codeHear.switchMode",
+        "title": "CodeHear: Switch Ecosystem Mode"
+      },
+      {
+        "command": "codeHear.switchModeByVoice",
+        "title": "CodeHear: Switch Mode By Voice Intent"
+      },
+      {
+        "command": "codeHear.currentMode",
+        "title": "CodeHear: Speak Current Mode"
+      },
+      {
+        "command": "codeHear.listModes",
+        "title": "CodeHear: List Ecosystem Modes"
       },
       {
         "command": "codeHear.quickContext",
@@ -171,6 +149,50 @@
       {
         "command": "codeHear.setupLocalAiGuided",
         "title": "CodeHear: Setup Local AI Guided"
+      },
+      {
+        "command": "codeHear.checkLocalAiStatus",
+        "title": "CodeHear: Check Local AI Status"
+      },
+      {
+        "command": "codeHear.selectLocalAiModel",
+        "title": "CodeHear: Select Local AI Model"
+      },
+      {
+        "command": "codeHear.repoOverviewLocal",
+        "title": "CodeHear: Repo Overview (Local Reasoning)"
+      },
+      {
+        "command": "codeHear.reviewRiskSummaryLocal",
+        "title": "CodeHear: Review Risk Summary (Local Reasoning)"
+      },
+      {
+        "command": "codeHear.testFailureExplanationLocal",
+        "title": "CodeHear: Test Failure Explanation (Local Reasoning)"
+      },
+      {
+        "command": "codeHear.generateHandoffSummary",
+        "title": "CodeHear: Generate Accessibility Handoff Summary"
+      },
+      {
+        "command": "codeHear.startMission",
+        "title": "CodeHear: Start Mission"
+      },
+      {
+        "command": "codeHear.nextMissionStep",
+        "title": "CodeHear: Next Mission Step"
+      },
+      {
+        "command": "codeHear.repeatMissionStep",
+        "title": "CodeHear: Repeat Mission Step"
+      },
+      {
+        "command": "codeHear.missionStatus",
+        "title": "CodeHear: Mission Status"
+      },
+      {
+        "command": "codeHear.completeMission",
+        "title": "CodeHear: Complete Mission"
       },
       {
         "command": "codeHear.setTaskMode",
@@ -283,6 +305,24 @@
         "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
       },
       {
+        "command": "codeHear.switchMode",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+ctrl+s",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.switchModeByVoice",
+        "key": "ctrl+alt+w",
+        "mac": "cmd+ctrl+w",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.currentMode",
+        "key": "ctrl+alt+y",
+        "mac": "cmd+ctrl+y",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
         "command": "codeHear.repeatLastAnnouncement",
         "key": "ctrl+alt+r",
         "mac": "cmd+ctrl+r",
@@ -317,6 +357,12 @@
         "key": "ctrl+alt+m",
         "mac": "cmd+ctrl+m",
         "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.exitStickyCommandMode",
+        "key": "ctrl+alt+shift+m",
+        "mac": "cmd+ctrl+shift+m",
+        "when": "editorTextFocus"
       },
       {
         "command": "codeHear.repeatLastAction",
@@ -386,6 +432,16 @@
         "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
       },
       {
+        "command": "codeHear.switchMode",
+        "key": "ctrl+cmd+s",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
+        "command": "codeHear.currentMode",
+        "key": "ctrl+cmd+y",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
         "command": "codeHear.startTask",
         "key": "ctrl+alt+t",
         "mac": "cmd+ctrl+t",
@@ -420,6 +476,24 @@
         "key": "ctrl+alt+h",
         "mac": "cmd+ctrl+h",
         "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.startMission",
+        "key": "ctrl+alt+shift+t",
+        "mac": "cmd+ctrl+shift+t",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.nextMissionStep",
+        "key": "ctrl+alt+]",
+        "mac": "cmd+ctrl+]",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.missionStatus",
+        "key": "ctrl+alt+[",
+        "mac": "cmd+ctrl+[",
+        "when": "editorTextFocus"
       }
     ],
     "configuration": {
@@ -446,6 +520,18 @@
           "maximum": 5000,
           "description": "Minimum time between identical spoken phrases to avoid repetitive speech spam."
         },
+        "codeHear.announcementDedup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable duplicate-announcement suppression for repeated structural narration."
+        },
+        "codeHear.announcementThrottleMs": {
+          "type": "number",
+          "default": 400,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Throttle window for announcement dedupe. Repeat command bypasses this value."
+        },
         "codeHear.narrationThrottleMs": {
           "type": "number",
           "default": 400,
@@ -469,6 +555,41 @@
           "default": true,
           "description": "When changing task mode, also apply recommended narration preset settings."
         },
+        "codeHear.mode.default": {
+          "type": "string",
+          "enum": [
+            "ide",
+            "repohear",
+            "debughear",
+            "reviewhear",
+            "testhear",
+            "learnhear",
+            "terminalhear",
+            "githear",
+            "dochear",
+            "securityhear",
+            "perfhear",
+            "collabhear",
+            "focushear"
+          ],
+          "default": "ide",
+          "description": "Default ecosystem mode for CodeHear mode manager."
+        },
+        "codeHear.mode.persistPerWorkspace": {
+          "type": "boolean",
+          "default": true,
+          "description": "Persist selected ecosystem mode per workspace."
+        },
+        "codeHear.verbosity": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "standard",
+            "detailed"
+          ],
+          "default": "standard",
+          "description": "Accessibility-first verbosity alias for narration profile."
+        },
         "codeHear.verbosityProfile": {
           "type": "string",
           "enum": [
@@ -481,6 +602,17 @@
           ],
           "default": "standard",
           "description": "Narration verbosity profile."
+        },
+        "codeHear.punctuationMode": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "all"
+          ],
+          "default": "medium",
+          "description": "Accessibility punctuation verbosity mode."
         },
         "codeHear.punctuationStyle": {
           "type": "string",
@@ -517,6 +649,11 @@
           "default": true,
           "description": "Automatically announce syntax issue hints when entering error regions."
         },
+        "codeHear.syntaxErrorAutoAnnounce": {
+          "type": "boolean",
+          "default": true,
+          "description": "Alias for syntax-error announcements in accessibility profiles."
+        },
         "codeHear.autoAnnounceChangedLines": {
           "type": "boolean",
           "default": true,
@@ -532,6 +669,11 @@
           "default": false,
           "description": "When enabled, automatic cursor narration is muted and speech occurs only on explicit commands."
         },
+        "codeHear.pushToTalk": {
+          "type": "boolean",
+          "default": false,
+          "description": "Alias for push-to-talk accessibility behavior."
+        },
         "codeHear.screenReaderCoexistenceMode": {
           "type": "string",
           "enum": [
@@ -541,6 +683,16 @@
           ],
           "default": "balanced",
           "description": "Controls how aggressively CodeHear reduces automatic narration to avoid screen-reader collisions."
+        },
+        "codeHear.coexistenceMode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "balanced",
+            "strict"
+          ],
+          "default": "balanced",
+          "description": "Alias for screen-reader coexistence mode."
         },
         "codeHear.keybindingPreset": {
           "type": "string",
@@ -591,6 +743,47 @@
           "type": "string",
           "default": "",
           "description": "Optional exact voice name. Leave empty to auto-select by locale."
+        },
+        "codeHear.voice.rate": {
+          "type": "number",
+          "default": 0,
+          "minimum": -10,
+          "maximum": 10,
+          "description": "Preferred voice rate override for narration."
+        },
+        "codeHear.voice.pitch": {
+          "type": "number",
+          "default": 0,
+          "minimum": -20,
+          "maximum": 20,
+          "description": "Preferred voice pitch delta for narration."
+        },
+        "codeHear.voice.volume": {
+          "type": "number",
+          "default": 95,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Preferred voice volume for narration."
+        },
+        "codeHear.voice.preferredName": {
+          "type": "string",
+          "default": "",
+          "description": "Preferred host voice name when available."
+        },
+        "codeHear.voice.pausePunctuation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Insert micro-pauses around punctuation for less fatiguing speech."
+        },
+        "codeHear.voice.style": {
+          "type": "string",
+          "enum": [
+            "concise",
+            "balanced",
+            "expressive"
+          ],
+          "default": "balanced",
+          "description": "Narration style profile for speech pacing and energy."
         },
         "codeHear.dynamicVoiceStyle": {
           "type": "boolean",
@@ -722,7 +915,7 @@
         "codeHear.localAI.spokenNoticeEnabled": {
           "type": "boolean",
           "default": true,
-          "description": "Speak a notice before local AI actions: Using local AI summary."
+          "description": "Speak a notice before local AI actions: Using local AI reasoning."
         },
         "codeHear.enableDiagnostics": {
           "type": "boolean",
@@ -739,6 +932,7 @@
     "pretest": "npm run compile && npm run lint",
     "test": "mocha --require out/test/bootstrap.js \"out/test/**/*.test.js\"",
     "sanity:first30": "powershell -ExecutionPolicy Bypass -File ./scripts/first-30-minute-sanity.ps1",
+    "demo:v22": "powershell -ExecutionPolicy Bypass -File ./scripts/demo-v22-flow.ps1",
     "package": "vsce package"
   },
   "dependencies": {

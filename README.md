@@ -1,31 +1,28 @@
-# CodeHear
+# CodeHear Accessibility Ecosystem
 
-CodeHear is a VS Code extension that narrates code structure for blind developers using local parsing and local speech.
+CodeHear is a single VS Code extension for blind, visually impaired, and low-vision developers.
 
-Instead of reading punctuation streams line-by-line, CodeHear describes structural context such as function, class, loop, call, and scope relationships.
+It narrates code structure (functions, classes, loops, call paths, diagnostics, and scope) so you can navigate code semantically instead of only hearing raw punctuation and line text.
 
-## Why CodeHear
+## What You Get (User POV)
 
-Screen-reader coding is often linear:
-- character by character,
-- word by word,
-- line by line.
+- Faster orientation in unknown files.
+- Deterministic structural narration while moving through code.
+- Dedicated ecosystem modes for repo understanding, debugging, review, testing, docs, and focus workflows.
+- Guided missions that announce "Step X of Y" progress.
+- Local-only AI reasoning via Ollama for optional, explicit commands.
+- Bookmarks, landmarks, macros, and accessibility profile export/import.
 
-CodeHear adds AST-driven structural narration so movement and commands can speak what the code unit means, not only how symbols are spelled.
+## Core Guarantees
 
-## Core Design Guarantees
-
-- Local-first pipeline for parsing and narration.
-- Deterministic command behavior with explicit fallback messages.
-- Graceful handling of malformed or incomplete syntax.
-- Data-driven language extensibility through registry, alias mapping, and templates.
-- Strict local-only boundary for optional AI summarization (`codeHear.summarizeIntentLocal`) through localhost Ollama only.
-- Push-to-talk and screen-reader coexistence modes for production accessibility workflows.
-- Strict interruptible single-channel speech with anti-spam dedupe and repeat-on-demand.
+- Local-first deterministic parser-driven narration.
+- Optional AI is local Ollama only (localhost), never cloud by default.
+- Real-time cursor narration does not depend on AI.
+- Single interruptible speech channel with dedupe/throttling.
+- Graceful fallback speech when syntax is incomplete or parsers fail.
 
 ## Supported Languages
 
-The architecture is wired for:
 - JavaScript (`javascript`, `javascriptreact`)
 - TypeScript (`typescript`, `typescriptreact`)
 - Python (`python`)
@@ -33,127 +30,7 @@ The architecture is wired for:
 - C (`c`)
 - C++ (`cpp`)
 
-Support meaning:
-- JS and Python: full demonstration path with richer semantic mapping.
-- TypeScript/Java/C/C++: parser and mapping wiring is present with generic fallback handling for unmapped nodes.
-
-## Commands
-
-- `codeHear.moveParent`
-- `codeHear.moveNextSibling`
-- `codeHear.movePreviousSibling`
-- `codeHear.moveFirstChild`
-- `codeHear.jumpNextFunction`
-- `codeHear.jumpNextClass`
-- `codeHear.jumpNextLoop`
-- `codeHear.jumpNextErrorNode`
-- `codeHear.selectCurrentBlock`
-- `codeHear.describeCurrentContext`
-- `codeHear.quickContext`
-- `codeHear.speakBreadcrumbPath`
-- `codeHear.fileOrientationSummary`
-- `codeHear.audioRadar`
-- `codeHear.jumpToNextDiagnostic`
-- `codeHear.explainCurrentDiagnostic`
-- `codeHear.intentQuery`
-- `codeHear.speakCallPath`
-- `codeHear.summarizeFunctionChangesSinceSave`
-- `codeHear.repeatLastAnnouncement`
-- `codeHear.spellCurrentToken`
-- `codeHear.enterStickyCommandMode`
-- `codeHear.repeatLastAction`
-- `codeHear.exportProfile`
-- `codeHear.importProfile`
-- `codeHear.summarizeIntentLocal` (optional, local Ollama only)
-- `codeHear.setupLocalAiGuided`
-- `codeHear.setTaskMode`
-- `codeHear.startTask`
-- `codeHear.startDebugCopilotLoop`
-- `codeHear.explainCurrentStackFrame`
-- `codeHear.summarizeVariableChanges`
-- `codeHear.suggestNextBreakpoint`
-- `codeHear.speakCallStackBreadcrumb`
-- `codeHear.understandRepo`
-- `codeHear.reviewChangedFiles`
-- `codeHear.showProductivityMetrics`
-- `codeHear.showRecentLandmarks`
-- `codeHear.addBookmarkWithLabel`
-- `codeHear.jumpToBookmark`
-- `codeHear.runMacro`
-- `codeHear.selectVoicePackTheme`
-
-## Settings
-
-Key settings (all under `codeHear.*`):
-- `debounceMs`
-- `quickMoveDebounceMs`
-- `verbosityProfile`
-- `punctuationStyle`
-- `narrationThrottleMs`
-- `taskMode`
-- `taskModeAutoPreset`
-- `enableEarcons`
-- `radarEarconPatterns`
-- `voicePack`
-- `earconTheme`
-- `naturalSpeechPauses`
-- `syntaxIncompletePhrase`
-- `autoAnnounceSyntaxIssues`
-- `autoAnnounceChangedLines`
-- `autoFileOrientationOnOpen`
-- `pushToTalkMode`
-- `screenReaderCoexistenceMode`
-- `keybindingPreset`
-- `maxFileSizeBytes`
-- `speechBackend`
-- `audioTimeoutMs`
-- `phoneticSpellingEnabled`
-- `earconTickPath`
-- `earconPopPath`
-- `earconSwooshPath`
-- `ollamaEndpoint`
-- `ollamaModel`
-- `ollamaTimeoutMs`
-- `localAI.enabled`
-- `localAI.provider`
-- `localAI.baseUrl`
-- `localAI.model`
-- `localAI.timeoutMs`
-- `localAI.maxTokens`
-- `localAI.temperature`
-- `localAI.spokenNoticeEnabled`
-- `enableDiagnostics`
-
-## Accessibility Workflow Notes
-
-- Use `codeHear.keybindingPreset` to switch default bindings between `nvda-friendly`, `voiceover-friendly`, and `custom`.
-- Use `codeHear.setTaskMode` to switch between `read`, `debug`, `refactor`, and `pr-review` modes.
-- Enable `codeHear.pushToTalkMode` to silence auto cursor narration and speak only on explicit commands.
-- Use `codeHear.enterStickyCommandMode` for fast repeated actions without reopening the command palette.
-- Use `codeHear.exportProfile` and `codeHear.importProfile` to share team accessibility profiles.
-- Use `codeHear.voicePack`, `codeHear.earconTheme`, and `codeHear.naturalSpeechPauses` to make speech output feel less robotic.
-
-## Workflow Features
-
-- `CodeHear: Start Task` converts goals such as "find why login fails" into narrated step checkpoints.
-- `CodeHear: Start Debug Copilot Loop` runs a blind-first debug flow: next error, explanation, stack frame, variable changes, breakpoint suggestion, call stack breadcrumb.
-- `CodeHear: Understand This Repo` narrates architecture map, data flow path, hotspots, and entrypoints in about 60 seconds.
-- `CodeHear: Review Changed Files` narrates changed-file risk, security/performance smells, and review-first ordering.
-- `CodeHear: Show Productivity Metrics` reports benchmark-style scores for bug location speed, keypresses-to-target, orientation time, and error triage speed.
-- Session memory includes last 10 landmarks, bookmark labels, macro commands, and recovery hinting after unclean exits.
-
-## Prerequisites
-
-- Node.js 20+
-- npm 10+
-- VS Code 1.89+
-- OS local speech capability:
-  - Windows: PowerShell + `System.Speech`
-  - macOS: `say`
-  - Linux: `espeak` (or change backend strategy)
-- Optional for local AI summary: Ollama running on localhost
-
-## Install / Build / Run
+## Install, Build, Validate
 
 ```bash
 npm install
@@ -161,76 +38,306 @@ npm run compile
 npm test
 ```
 
-Run extension in debug host:
-1. Open project in VS Code.
-2. Press `F5` (Run Extension).
-3. Open a JS or Python file and move cursor.
-4. Trigger commands from Command Palette (`Ctrl+Shift+P`).
+Optional full sanity workflow:
 
-Optional local AI setup:
-1. Ensure Ollama is installed and running locally (`ollama serve`).
-2. Run `CodeHear: Setup Local AI Guided`.
-3. Select an installed model from the guided picker.
-4. Use `codeHear.summarizeIntentLocal`, `codeHear.explainCurrentDiagnostic`, `codeHear.intentQuery`, or `codeHear.summarizeFunctionChangesSinceSave`.
-
-## First 30 Minutes Sanity Script
-
-Windows PowerShell:
-
-```powershell
-./scripts/first-30-minute-sanity.ps1
+```bash
+npm run sanity:first30
 ```
 
-This script checks:
-- dependency install,
-- compile,
-- test run,
-- parser wasm discovery,
-- optional local Ollama readiness.
+## First Run (5 Minutes)
 
-## Architecture Overview
+1. Press `F5` to launch Extension Development Host.
+2. Open a supported code file.
+3. Move the cursor and run `CodeHear: Describe Current Context`.
+4. Run `CodeHear: Quick Context`.
+5. Run `CodeHear: File Orientation Summary`.
+6. Switch modes with `CodeHear: Switch Ecosystem Mode`.
 
-Main modules:
-- activation/runtime wiring: `src/extension.ts`
-- parser boot + caching: `src/parsing/*`
-- semantic abstraction + context: `src/semantic/*`
-- narration templating: `src/narration/*`
-- offline speech and earcons: `src/audio/audioManager.ts`
-- structural commands: `src/commands/*`
-- local Ollama integration: `src/ai/*`
-- config loading and validation: `src/config/*`
+## Voice Commands (Complete)
 
-## Adding A New Language Parser
+Important: CodeHear currently supports voice intent through the `CodeHear: Switch Mode By Voice Intent` command.
 
-1. Add language entry to `config/languageRegistry.json`:
-   - `languageId`
-   - parser package name
-   - wasm filename
-   - `aliasGroup`
-2. Install grammar npm package with wasm artifact.
-3. Add node aliases in `config/nodeAliasMappings.json` under the alias group.
-4. Validate compile and run.
-5. Add manual matrix rows and tests.
+- It opens an input box.
+- You can speak via OS dictation or type the phrase.
+- CodeHear parses your phrase into one ecosystem mode.
 
-## Adding New Alias / Narration Templates
+### Accepted Voice Intent Phrases By Mode
 
-1. Update `config/nodeAliasMappings.json`.
-2. Update `config/narrationTemplates.json`.
-3. Ensure fallback remains safe (`unknown`, `error`, parse-status fallback).
-4. Run `npm run compile` and `npm test`.
+| Mode | Accepted keywords and phrases |
+| --- | --- |
+| IDE | `ide`, `editor`, `code mode`, `coding` |
+| RepoHear | `repohear`, `repo hear`, `repo`, `repository` |
+| DebugHear | `debughear`, `debug hear`, `debug`, `debugging` |
+| ReviewHear | `reviewhear`, `review hear`, `review`, `code review`, `pr review` |
+| TestHear | `testhear`, `test hear`, `test`, `testing` |
+| LearnHear | `learnhear`, `learn hear`, `learn`, `learning` |
+| TerminalHear | `terminalhear`, `terminal hear`, `terminal`, `console` |
+| GitHear | `githear`, `git hear`, `git`, `source control` |
+| DocHear | `dochear`, `doc hear`, `docs`, `documentation` |
+| SecurityHear | `securityhear`, `security hear`, `security`, `secure` |
+| PerfHear | `perfhear`, `perf hear`, `performance`, `perf` |
+| CollabHear | `collabhear`, `collab hear`, `collab`, `collaboration`, `handoff` |
+| FocusHear | `focushear`, `focus hear`, `focus`, `low vision` |
 
-## Troubleshooting
+### Voice Intent Examples
 
-See `TROUBLESHOOTING.md` for:
-- WASM path failures,
-- parser load issues,
-- no narration,
-- speech backend problems,
-- local Ollama connectivity/model/timeout issues.
+- "Switch to DebugHear mode"
+- "Go to repo mode"
+- "Enable FocusHear"
+- "Switch to PR review"
 
-## Privacy & Locality
+## Ecosystem Modes And How To Use Them
 
-- Core CodeHear pipeline never requires cloud APIs.
-- Optional summarization command refuses non-local Ollama endpoints.
-- Local AI is used only for explicit, on-demand features (change summary, diagnostic explanation, intent ranking, repo overview narrative) and never for real-time cursor narration.
-- No hidden telemetry pipeline is included.
+| Mode | Best for | Start with |
+| --- | --- | --- |
+| IDE | Core structural coding navigation | `codeHear.quickContext`, `codeHear.moveParent` |
+| RepoHear | Understanding architecture and entrypoints | `codeHear.understandRepo`, `codeHear.repoOverviewLocal` |
+| DebugHear | Diagnostics and bug triage | `codeHear.jumpToNextDiagnostic`, `codeHear.startDebugCopilotLoop` |
+| ReviewHear | Risk-first changed file review | `codeHear.reviewChangedFiles`, `codeHear.reviewRiskSummaryLocal` |
+| TestHear | Interpreting failing tests | `codeHear.testFailureExplanationLocal`, `codeHear.jumpToNextDiagnostic` |
+| LearnHear | Beginner-friendly contextual learning | `codeHear.quickContext`, `codeHear.summarizeIntentLocal` |
+| TerminalHear | Translating terminal output into actionable steps | `codeHear.testFailureExplanationLocal`, `codeHear.quickContext` |
+| GitHear | Commit readiness and handoff | `codeHear.reviewChangedFiles`, `codeHear.generateHandoffSummary` |
+| DocHear | Setup/troubleshooting/document navigation | `codeHear.repoOverviewLocal`, `codeHear.intentQuery` |
+| SecurityHear | Security smell prioritization | `codeHear.reviewRiskSummaryLocal`, `codeHear.explainCurrentDiagnostic` |
+| PerfHear | Performance hotspot awareness | `codeHear.audioRadar`, `codeHear.summarizeFunctionChangesSinceSave` |
+| CollabHear | Team sync and handoff output | `codeHear.generateHandoffSummary`, `codeHear.missionStatus` |
+| FocusHear | Reduced-clutter low-vision coding | `codeHear.quickContext`, `codeHear.fileOrientationSummary` |
+
+## Complete Command Catalog (All Features)
+
+### 1) Structural Navigation And Context
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.describeCurrentContext` | CodeHear: Describe Current Context | Speaks the semantic unit at cursor. | Run on any code line to hear current block meaning. |
+| `codeHear.quickContext` | CodeHear: Quick Context | Speaks compact mode + task + location context. | Use as a frequent orientation checkpoint. |
+| `codeHear.moveParent` | CodeHear: Move To Parent Node | Moves to parent AST node and narrates. | Run when you want to go one scope up. |
+| `codeHear.moveFirstChild` | CodeHear: Move To First Child Node | Moves to first child node and narrates. | Run to drill into current block quickly. |
+| `codeHear.moveNextSibling` | CodeHear: Move To Next Sibling | Moves to next sibling node. | Run for lateral navigation in same scope. |
+| `codeHear.movePreviousSibling` | CodeHear: Move To Previous Sibling | Moves to previous sibling node. | Run to backtrack sibling-level traversal. |
+| `codeHear.selectCurrentBlock` | CodeHear: Select Current Structural Block | Selects full current semantic block. | Run before refactor/copy actions. |
+| `codeHear.jumpNextFunction` | CodeHear: Jump To Next Function | Jumps to next function or method. | Use to skim implementation order. |
+| `codeHear.jumpNextClass` | CodeHear: Jump To Next Class | Jumps to next class block. | Use in OO-heavy files. |
+| `codeHear.jumpNextLoop` | CodeHear: Jump To Next Loop | Jumps to next loop construct. | Use for performance and flow review. |
+| `codeHear.jumpNextErrorNode` | CodeHear: Jump To Next Error Node | Jumps to parse error region. | Use when file has incomplete syntax. |
+| `codeHear.fileOrientationSummary` | CodeHear: File Orientation Summary | Speaks classes/functions/loops/diagnostics map. | Run when opening unfamiliar files. |
+| `codeHear.audioRadar` | CodeHear: Audio Radar | Plays optional earcon radar then structural summary. | Run for compact high-level topology. |
+| `codeHear.speakBreadcrumbPath` | CodeHear: Speak Breadcrumb Path | Speaks AST breadcrumb chain. | Use to understand nested ownership. |
+| `codeHear.speakCallPath` | CodeHear: Speak Call Path | Speaks call-path around selected symbol. | Use during bug tracing and design review. |
+| `codeHear.intentQuery` | CodeHear: Intent Query | Finds likely code locations for natural-language query. | Ask "where is token validated" style questions. |
+| `codeHear.summarizeFunctionChangesSinceSave` | CodeHear: Summarize Function Changes Since Save | Reports unsaved changes and risk signals in current scope. | Run before save/commit. |
+| `codeHear.repeatLastAnnouncement` | CodeHear: Repeat Last Announcement | Repeats previous spoken output. | Use when speech was interrupted or missed. |
+| `codeHear.spellCurrentToken` | CodeHear: Spell Current Token | Spells current token with optional phonetic map. | Use for exact symbol verification. |
+| `codeHear.enterStickyCommandMode` | CodeHear: Enter Sticky Command Mode | Keeps command picker loop active for rapid nav. | Enter for repeated command bursts. |
+| `codeHear.exitStickyCommandMode` | CodeHear: Exit Sticky Command Mode | Exits sticky command loop. | Run when finished burst actions. |
+| `codeHear.repeatLastAction` | CodeHear: Repeat Last Action | Re-runs last command action. | Use for repetitive movement/check loops. |
+
+### 2) Diagnostics And Debug
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.jumpToNextDiagnostic` | CodeHear: Jump To Next Diagnostic | Jumps cursor to next diagnostic. | Run to triage compile/lint errors quickly. |
+| `codeHear.explainCurrentDiagnostic` | CodeHear: Explain Current Diagnostic | Speaks likely cause and fix pattern. | Run after jumping to an error. |
+| `codeHear.startDebugCopilotLoop` | CodeHear: Start Debug Copilot Loop | Runs narrated debug sequence end-to-end. | Use when actively fixing a bug. |
+| `codeHear.explainCurrentStackFrame` | CodeHear: Explain Current Stack Frame | Narrates current stack frame context. | Run in debug investigations. |
+| `codeHear.summarizeVariableChanges` | CodeHear: Summarize Variable Changes | Narrates variable deltas around cursor context. | Use while stepping or reviewing state. |
+| `codeHear.suggestNextBreakpoint` | CodeHear: Suggest Next Breakpoint | Suggests useful next breakpoint location. | Run after first failure localization. |
+| `codeHear.speakCallStackBreadcrumb` | CodeHear: Speak Call Stack Breadcrumb | Speaks call-stack breadcrumb string. | Use for stack orientation mid-debug. |
+
+### 3) Ecosystem Modes
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.switchMode` | CodeHear: Switch Ecosystem Mode | Opens picker and activates selected mode. | Main mode switch method. |
+| `codeHear.switchModeByVoice` | CodeHear: Switch Mode By Voice Intent | Parses spoken/typed phrase into mode. | Use phrase like "switch to debughear". |
+| `codeHear.currentMode` | CodeHear: Speak Current Mode | Speaks active mode and quick context. | Run when unsure of active context. |
+| `codeHear.listModes` | CodeHear: List Ecosystem Modes | Opens mode output panel with descriptions and actions. | Run to learn mode purpose and entry cues. |
+
+### 4) Mission Engine
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.startMission` | CodeHear: Start Mission | Starts Bug-Fix, Feature, or Review mission template. | Select template, then enter mission goal. |
+| `codeHear.nextMissionStep` | CodeHear: Next Mission Step | Advances mission to next step. | Run after completing current step. |
+| `codeHear.repeatMissionStep` | CodeHear: Repeat Mission Step | Repeats current mission instruction. | Run when you need current step repeated. |
+| `codeHear.missionStatus` | CodeHear: Mission Status | Speaks template, step, and completion state. | Use in long sessions to re-sync. |
+| `codeHear.completeMission` | CodeHear: Complete Mission | Marks mission complete and narrates completion. | Run when mission goal is done. |
+
+### 5) Local AI (Ollama, Localhost Only)
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.setupLocalAiGuided` | CodeHear: Setup Local AI Guided | Guided setup for local Ollama endpoint/model. | Run once during initial setup. |
+| `codeHear.checkLocalAiStatus` | CodeHear: Check Local AI Status | Reports health, model, and installed tags. | Run when local AI commands fail. |
+| `codeHear.selectLocalAiModel` | CodeHear: Select Local AI Model | Picks installed model and updates settings. | Run after pulling new model. |
+| `codeHear.summarizeIntentLocal` | CodeHear: Summarize Intent (Local Ollama) | Gives intent summary for current semantic node. | Run when learning unfamiliar blocks. |
+| `codeHear.repoOverviewLocal` | CodeHear: Repo Overview (Local Reasoning) | Generates repository orientation narration. | Use for onboarding in unknown repo. |
+| `codeHear.reviewRiskSummaryLocal` | CodeHear: Review Risk Summary (Local Reasoning) | Summarizes PR risk in concise spoken form. | Run before review or merge. |
+| `codeHear.testFailureExplanationLocal` | CodeHear: Test Failure Explanation (Local Reasoning) | Explains pasted test failure text. | Paste assertion/trace and run command. |
+| `codeHear.generateHandoffSummary` | CodeHear: Generate Accessibility Handoff Summary | Creates spoken + markdown team handoff artifact. | Run at end of session or shift handoff. |
+
+### 6) Task, Repo, Review, Productivity
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.setTaskMode` | CodeHear: Set Task Mode | Sets read/debug/refactor/pr-review mode and narration presets. | Run at start of a focused task. |
+| `codeHear.startTask` | CodeHear: Start Task | Generates and narrates multi-step task flow from your goal. | Enter goal like "find why login fails". |
+| `codeHear.understandRepo` | CodeHear: Understand This Repo | Produces architecture/dataflow/hotspot/entrypoint summary. | Use during repo onboarding. |
+| `codeHear.reviewChangedFiles` | CodeHear: Review Changed Files | Risk-ranks changed files and narrates review order. | Run before code review/commit. |
+| `codeHear.showProductivityMetrics` | CodeHear: Show Productivity Metrics | Shows session productivity metrics panel. | Run to track workflow gains. |
+| `codeHear.showRecentLandmarks` | CodeHear: Show Recent Landmarks | Lists recent visited semantic landmarks. | Use to jump back to recent context. |
+| `codeHear.addBookmarkWithLabel` | CodeHear: Add Bookmark With Label | Saves labeled bookmark at current position. | Add stable navigation anchors. |
+| `codeHear.jumpToBookmark` | CodeHear: Jump To Bookmark | Jumps to selected saved bookmark. | Use for fast context switching. |
+| `codeHear.runMacro` | CodeHear: Run Macro | Executes pre-defined macro command sequence. | Use for repeatable command routines. |
+| `codeHear.selectVoicePackTheme` | CodeHear: Select Voice Pack And Earcon Theme | Updates voice pack and earcon theme presets. | Use to tune fatigue and audio style. |
+
+### 7) Accessibility Profile Management
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.exportProfile` | CodeHear: Export Accessibility Profile | Exports accessibility settings as JSON. | Use to back up/share setup. |
+| `codeHear.importProfile` | CodeHear: Import Accessibility Profile | Imports profile JSON to workspace settings. | Use to apply team/user presets quickly. |
+
+## Keybindings (Defaults)
+
+CodeHear ships preset-based keybindings:
+
+- `codeHear.keybindingPreset = nvda-friendly`
+- `codeHear.keybindingPreset = voiceover-friendly`
+- `codeHear.keybindingPreset = custom`
+
+High-use defaults (`nvda-friendly`) include:
+
+- `Ctrl+Alt+D`: Describe Current Context
+- `Ctrl+Alt+Q`: Quick Context
+- `Ctrl+Alt+S`: Switch Mode
+- `Ctrl+Alt+W`: Switch Mode By Voice Intent
+- `Ctrl+Alt+Y`: Speak Current Mode
+- `Ctrl+Alt+E`: Jump To Next Diagnostic
+- `Ctrl+Alt+M`: Enter Sticky Command Mode
+- `Ctrl+Alt+R`: Repeat Last Announcement
+
+Workflow-gated defaults:
+
+- `Ctrl+Alt+T`: Start Task (read mode)
+- `Ctrl+Alt+G`: Start Debug Copilot Loop (debug mode)
+- `Ctrl+Alt+V`: Review Changed Files (pr-review mode)
+
+Mission defaults:
+
+- `Ctrl+Alt+Shift+T`: Start Mission
+- `Ctrl+Alt+]`: Next Mission Step
+- `Ctrl+Alt+[`: Mission Status
+
+## How To Use Every Feature Group (Practical Flows)
+
+### Flow A: Daily Coding Orientation
+
+1. Run `codeHear.switchMode` and choose `ide` or `focushear`.
+2. Run `codeHear.quickContext` every time you enter a new file/section.
+3. Use `codeHear.moveParent`, `codeHear.moveNextSibling`, and `codeHear.moveFirstChild` for structural movement.
+4. Use `codeHear.fileOrientationSummary` before larger edits.
+
+### Flow B: Fast Bug Fix
+
+1. Run `codeHear.switchModeByVoice` with "switch to debughear".
+2. Run `codeHear.startMission` with template `bug-fix`.
+3. Run `codeHear.startDebugCopilotLoop`.
+4. Run `codeHear.nextMissionStep` as each checkpoint is finished.
+5. Run `codeHear.completeMission` when fixed.
+
+### Flow C: PR Review
+
+1. Run `codeHear.switchMode` and select `reviewhear`.
+2. Run `codeHear.reviewChangedFiles`.
+3. Run `codeHear.reviewRiskSummaryLocal` (if local AI enabled).
+4. Run `codeHear.generateHandoffSummary` for reviewer handoff notes.
+
+### Flow D: Test Failure Triage
+
+1. Run `codeHear.switchMode` and select `testhear` or `terminalhear`.
+2. Run `codeHear.testFailureExplanationLocal` and paste failing output.
+3. Run `codeHear.jumpToNextDiagnostic` and `codeHear.explainCurrentDiagnostic`.
+4. Run `codeHear.summarizeFunctionChangesSinceSave` before re-run.
+
+### Flow E: Repo Onboarding
+
+1. Run `codeHear.switchModeByVoice` with "switch to repohear".
+2. Run `codeHear.understandRepo`.
+3. Run `codeHear.repoOverviewLocal`.
+4. Run `codeHear.intentQuery` for targeted search (for example "where is auth token validated").
+
+## Settings You Will Use Most
+
+### Narration and Accessibility
+
+- `codeHear.verbosity`
+- `codeHear.verbosityProfile`
+- `codeHear.punctuationMode`
+- `codeHear.pushToTalk`
+- `codeHear.coexistenceMode`
+- `codeHear.announcementDedup`
+- `codeHear.announcementThrottleMs`
+
+### Modes and Workflow
+
+- `codeHear.mode.default`
+- `codeHear.mode.persistPerWorkspace`
+- `codeHear.taskMode`
+- `codeHear.taskModeAutoPreset`
+
+### Voice and Earcons
+
+- `codeHear.voice.rate`
+- `codeHear.voice.pitch`
+- `codeHear.voice.volume`
+- `codeHear.voice.preferredName`
+- `codeHear.voice.pausePunctuation`
+- `codeHear.voice.style`
+- `codeHear.voicePack`
+- `codeHear.earconTheme`
+
+### Local AI (Optional)
+
+- `codeHear.localAI.enabled`
+- `codeHear.localAI.provider`
+- `codeHear.localAI.baseUrl`
+- `codeHear.localAI.model`
+- `codeHear.localAI.timeoutMs`
+- `codeHear.localAI.maxTokens`
+- `codeHear.localAI.temperature`
+- `codeHear.localAI.spokenNoticeEnabled`
+
+## Local AI Policy
+
+- Local AI is optional.
+- Local AI endpoints must be localhost (`localhost`, `127.0.0.1`, `::1`).
+- Remote endpoints are blocked by design.
+- Cursor-move narration remains deterministic and non-AI.
+
+## Additional Guides
+
+- `USER_POV_EXTENSION_GUIDE.md`
+- `ACCESSIBILITY_GUIDE.md`
+- `MODES_GUIDE.md`
+- `MISSIONS_GUIDE.md`
+- `OLLAMA_SETUP.md`
+- `TROUBLESHOOTING.md`
+
+## Architecture Entry Points
+
+- Activation and runtime wiring: `src/extension.ts`
+- Structural command layer: `src/commands/structuralCommands.ts`
+- Workflow command layer: `src/commands/workflowCommands.ts`
+- Ecosystem/mode/mission/local-AI command layer: `src/commands/ecosystemCommands.ts`
+- Mode engine: `src/workflows/modeManagerService.ts`
+- Mission engine: `src/workflows/missionEngineService.ts`
+- Local AI service: `src/ai/localAiService.ts`
+
+## Current Validation Snapshot
+
+Latest validation run in this repository:
+
+- `npm test`: passing (`31 passing`, `0 failing`)
+- `npm run sanity:first30`: completed all scripted checks successfully

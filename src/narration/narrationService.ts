@@ -116,8 +116,13 @@ export class NarrationService {
       (request.context
         ? `${request.action}:${request.context.languageId}:${request.context.node.id}`
         : `fallback:${phrase}`);
-    const throttleWindowMs = Math.max(settings.minRepeatIntervalMs, settings.narrationThrottleMs);
+    const throttleWindowMs = Math.max(
+      settings.minRepeatIntervalMs,
+      settings.narrationThrottleMs,
+      settings.announcementThrottleMs,
+    );
     const isRapidDuplicate =
+      settings.announcementDedup &&
       !request.forceSpeak &&
       dedupeKey === this.lastDedupeKey &&
       now - this.lastSpokenAt < throttleWindowMs;

@@ -6,6 +6,7 @@ import { LocalIntentCommand } from "./ai/localIntentCommand";
 import { SetupLocalAiGuidedCommand } from "./ai/setupLocalAiGuidedCommand";
 import { CallPathService } from "./callpath/callPathService";
 import { ChangeTracker } from "./change/changeTracker";
+import { EcosystemCommands } from "./commands/ecosystemCommands";
 import { ConfigLoader } from "./config/configLoader";
 import { LanguageRegistry } from "./config/languageRegistry";
 import { loadEffectiveSettings } from "./config/settings";
@@ -25,6 +26,8 @@ import { AliasResolver } from "./semantic/aliasResolver";
 import { ContextExtractor } from "./semantic/contextExtractor";
 import { SemanticContextService } from "./semantic/semanticContextService";
 import { DebugCopilotService } from "./workflows/debugCopilotService";
+import { MissionEngineService } from "./workflows/missionEngineService";
+import { ModeManagerService } from "./workflows/modeManagerService";
 import { PrReviewService } from "./workflows/prReviewService";
 import { ProductivityMetricsService } from "./workflows/productivityMetricsService";
 import { RepoInsightService } from "./workflows/repoInsightService";
@@ -40,6 +43,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
   const configLoader = new ConfigLoader(context.extensionPath, logger);
   const runtimeConfig = configLoader.load();
+  const modeManager = new ModeManagerService(context.workspaceState);
 
   const settingsProvider = (): CodeHearSettings => {
     if (!currentSettings) {
@@ -47,6 +51,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
       logger.setEnabled(currentSettings.enableDiagnostics);
       void vscode.commands.executeCommand("setContext", "codeHear.keybindingPreset", currentSettings.keybindingPreset);
       void vscode.commands.executeCommand("setContext", "codeHear.taskMode", currentSettings.taskMode);
+      const initialMode = modeManager.getCurrentMode(currentSettings);
+      void vscode.commands.executeCommand("setContext", "codeHear.activeMode", initialMode);
     }
     return currentSettings;
   };
@@ -70,6 +76,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
   const localAiService = new LocalAiService(logger);
   const taskModeService = new TaskModeService();
   const sessionMemoryService = new SessionMemoryService(context.workspaceState);
+  const missionEngine = new MissionEngineService(context.workspaceState);
   const metricsService = new ProductivityMetricsService(context.workspaceState);
   const repoInsightService = new RepoInsightService(localAiService, logger);
   const prReviewService = new PrReviewService(logger);
@@ -106,6 +113,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
         metricsService.onDiagnosticExplained();
       }
     },
+    () => modeManager.getCurrentMode(settingsProvider()),
   );
   structuralCommands.register(context);
 
@@ -124,6 +132,19 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     debugCopilotService,
   );
   workflowCommands.register(context);
+
+  const ecosystemCommands = new EcosystemCommands(
+    narrationService,
+    settingsProvider,
+    logger,
+    localAiService,
+    modeManager,
+    missionEngine,
+    repoInsightService,
+    prReviewService,
+    sessionMemoryService,
+  );
+  ecosystemCommands.register(context);
 
   const localIntentCommand = new LocalIntentCommand(
     semanticService,
@@ -153,14 +174,20 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
   const recoveryMessage = sessionMemoryService.getRecoveryMessage();
   sessionMemoryService.markSessionStarted(startupSettings.taskMode);
   if (recoveryMessage) {
-    void narrationService.narrate(
+    void narrationService
+      .narrate(
       {
         action: "describe",
         fallbackMessage: recoveryMessage,
         forceSpeak: true,
       },
       startupSettings,
-    );
+    )
+      .catch((error) => {
+        logger.warn(
+          `Failed to speak recovery narration: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      });
   }
 
   context.subscriptions.push(
@@ -171,6 +198,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.workspace.onDidSaveTextDocument((document) => {
       changeTracker.clearDocument(document.uri);
+      selectionPipeline.clearChangedLineMemory(document.uri);
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("codeHear")) {
@@ -178,6 +206,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
         logger.setEnabled(currentSettings.enableDiagnostics);
         void vscode.commands.executeCommand("setContext", "codeHear.keybindingPreset", currentSettings.keybindingPreset);
         void vscode.commands.executeCommand("setContext", "codeHear.taskMode", currentSettings.taskMode);
+        const activeMode = modeManager.getCurrentMode(currentSettings);
+        void vscode.commands.executeCommand("setContext", "codeHear.activeMode", activeMode);
         sessionMemoryService.markHeartbeat(currentSettings.taskMode);
         logger.info("CodeHear settings reloaded from workspace configuration.");
       }
@@ -185,6 +215,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     vscode.workspace.onDidCloseTextDocument((document) => {
       parserService.clearTreeForDocument(document.uri);
       changeTracker.clearDocument(document.uri);
+      selectionPipeline.clearChangedLineMemory(document.uri);
     }),
     vscode.window.onDidChangeActiveTextEditor((editor) => {
       const settings = settingsProvider();

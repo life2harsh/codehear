@@ -230,6 +230,10 @@ export class WorkflowCommands {
 
   private async understandRepo(): Promise<void> {
     const settings = this.settingsProvider();
+    if (settings.localAI.enabled && settings.localAI.spokenNoticeEnabled) {
+      await this.narrate("Using local AI reasoning.", "describe", true);
+    }
+
     const report = await this.repoInsightService.buildReport(settings);
 
     this.repoOutput.clear();
@@ -588,6 +592,10 @@ export class WorkflowCommands {
     const top = matches.slice(0, 8);
 
     try {
+      if (settings.localAI.spokenNoticeEnabled) {
+        await this.narrate("Using local AI reasoning.", "describe", true);
+      }
+
       const rankingText = await this.localAiService.generate(
         this.intentQueryService.buildRankingPrompt(query, top),
         settings,

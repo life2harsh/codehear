@@ -38,6 +38,25 @@ export type PunctuationStyle = "none" | "standard" | "all";
 
 export type TaskMode = "read" | "debug" | "refactor" | "pr-review";
 
+export type EcosystemMode =
+  | "ide"
+  | "repohear"
+  | "debughear"
+  | "reviewhear"
+  | "testhear"
+  | "learnhear"
+  | "terminalhear"
+  | "githear"
+  | "dochear"
+  | "securityhear"
+  | "perfhear"
+  | "collabhear"
+  | "focushear";
+
+export type VoiceStyle = "concise" | "balanced" | "expressive";
+
+export type PunctuationMode = "low" | "medium" | "high" | "all";
+
 export type VoicePack = "natural" | "calm" | "expressive" | "crisp";
 
 export type EarconTheme = "default" | "soft" | "minimal" | "off";
@@ -59,27 +78,46 @@ export interface LocalAISettings {
   spokenNoticeEnabled: boolean;
 }
 
+export interface VoiceSettings {
+  rate: number;
+  pitch: number;
+  volume: number;
+  preferredName: string;
+  pausePunctuation: boolean;
+  style: VoiceStyle;
+}
+
 export interface CodeHearSettings {
   debounceMs: number;
   quickMoveDebounceMs: number;
   minRepeatIntervalMs: number;
   narrationThrottleMs: number;
+  announcementDedup: boolean;
+  announcementThrottleMs: number;
   taskMode: TaskMode;
   taskModeAutoPreset: boolean;
+  modeDefault: EcosystemMode;
+  modePersistPerWorkspace: boolean;
   verbosityProfile: VerbosityProfileName;
+  verbosity: "minimal" | "standard" | "detailed";
   punctuationStyle: PunctuationStyle;
+  punctuationMode: PunctuationMode;
   voicePack: VoicePack;
   earconTheme: EarconTheme;
   naturalSpeechPauses: boolean;
+  voice: VoiceSettings;
   enableEarcons: boolean;
   includeCursorLocation: boolean;
   includeScopePath: boolean;
   syntaxIncompletePhrase: string;
   autoAnnounceSyntaxIssues: boolean;
+  syntaxErrorAutoAnnounce: boolean;
   autoAnnounceChangedLines: boolean;
   autoFileOrientationOnOpen: boolean;
   pushToTalkMode: boolean;
+  pushToTalk: boolean;
   screenReaderCoexistenceMode: ScreenReaderCoexistenceMode;
+  coexistenceMode: ScreenReaderCoexistenceMode;
   keybindingPreset: KeybindingPreset;
   radarEarconPatterns: boolean;
   maxFileSizeBytes: number;

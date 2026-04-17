@@ -21,6 +21,7 @@ interface SpeechPayload {
   voicePack: CodeHearSettings["voicePack"];
   naturalSpeechPauses: boolean;
   baseRate: number;
+  basePitch: number;
   volume: number;
   dynamicStyle: boolean;
 }
@@ -113,6 +114,7 @@ try {
     baseRate = 0
     volume = 95
     dynamicStyle = $true
+    basePitch = 0
   }
 }
 
@@ -152,6 +154,7 @@ if ([string]::IsNullOrWhiteSpace($voiceName)) {
 }
 
 $rate = [int]$data.baseRate
+$basePitch = [int]$data.basePitch
 $volume = [int]$data.volume
 $dynamic = [bool]$data.dynamicStyle
 $action = [string]$data.action
@@ -179,6 +182,8 @@ if ($dynamic) {
 
 if ($rate -lt -10) { $rate = -10 }
 if ($rate -gt 10) { $rate = 10 }
+if ($basePitch -lt -40) { $basePitch = -40 }
+if ($basePitch -gt 40) { $basePitch = 40 }
 if ($volume -lt 0) { $volume = 0 }
 if ($volume -gt 100) { $volume = 100 }
 
@@ -206,6 +211,7 @@ if ($dynamic) {
     $pitchPercent = [int]$matches[1]
   }
   $pitchPercent += $packPitch
+  $pitchPercent += $basePitch
   $prosodyPitch = "\${pitchPercent}%"
 
   if ($naturalPauses) {
@@ -338,8 +344,14 @@ export class AudioManager {
       });
 
       if (spec.stdinText && child.stdin) {
-        child.stdin.write(spec.stdinText);
-        child.stdin.end();
+        try {
+          child.stdin.write(spec.stdinText);
+          child.stdin.end();
+        } catch (error) {
+          this.logger.warn(
+            `Speech backend stdin write failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
       }
 
       this.hungTimer = setTimeout(() => {
@@ -406,7 +418,7 @@ export class AudioManager {
       const baseSpeed =
         170 + (payload.baseRate + voicePackRateDelta(payload.voicePack) + (payload.dynamicStyle ? actionRateDelta(action) : 0)) * 14;
       const pitch = clamp(
-        50 + voicePackPitchDelta(payload.voicePack) + (payload.dynamicStyle ? actionPitchDelta(action) : 0),
+        50 + payload.basePitch + voicePackPitchDelta(payload.voicePack) + (payload.dynamicStyle ? actionPitchDelta(action) : 0),
         0,
         99,
       );
@@ -428,9 +440,10 @@ export class AudioManager {
       voiceLocale: settings.voiceLocale,
       voiceName: settings.voiceName,
       voicePack: settings.voicePack,
-      naturalSpeechPauses: settings.naturalSpeechPauses,
-      baseRate: settings.baseSpeechRate,
-      volume: settings.baseSpeechVolume,
+      naturalSpeechPauses: settings.voice.pausePunctuation,
+      baseRate: settings.voice.rate,
+      basePitch: settings.voice.pitch,
+      volume: settings.voice.volume,
       dynamicStyle: settings.dynamicVoiceStyle,
     };
   }
@@ -488,8 +501,14 @@ export class AudioManager {
       child.once("error", () => resolve());
       child.once("exit", () => resolve());
       if (spec.stdinText && child.stdin) {
-        child.stdin.write(spec.stdinText);
-        child.stdin.end();
+        try {
+          child.stdin.write(spec.stdinText);
+          child.stdin.end();
+        } catch (error) {
+          this.logger.warn(
+            `Earcon backend stdin write failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
       }
     });
   }
