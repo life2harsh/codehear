@@ -2,19 +2,6 @@
 
 Date: 2026-04-18
 
-## Baseline and Intent
-
-This document is the full delta after V2.2.
-
-Everything listed here happened after the V2.2 state and is included in the current staged V3 scope.
-
-## Delta Snapshot (After V2.2)
-
-- Files changed: 41
-- New files: 18
-- Modified files: 23
-- Diff size: 4005 insertions, 451 deletions
-
 ## What Changed After V2.2
 
 ## 1) New Ecosystem Mode Architecture
