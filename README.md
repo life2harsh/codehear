@@ -1,0 +1,149 @@
+# CodeHear
+
+CodeHear is a VS Code extension that narrates code structure for blind developers using local parsing and local speech.
+
+Instead of reading punctuation streams line-by-line, CodeHear describes structural context such as function, class, loop, call, and scope relationships.
+
+## Why CodeHear
+
+Screen-reader coding is often linear:
+- character by character,
+- word by word,
+- line by line.
+
+CodeHear adds AST-driven structural narration so movement and commands can speak what the code unit means, not only how symbols are spelled.
+
+## Core Design Guarantees
+
+- Local-first pipeline for parsing and narration.
+- Deterministic command behavior with explicit fallback messages.
+- Graceful handling of malformed or incomplete syntax.
+- Data-driven language extensibility through registry, alias mapping, and templates.
+- Strict local-only boundary for optional AI summarization (`codeHear.summarizeIntentLocal`) through localhost Ollama only.
+
+## Supported Languages
+
+The architecture is wired for:
+- JavaScript (`javascript`, `javascriptreact`)
+- TypeScript (`typescript`, `typescriptreact`)
+- Python (`python`)
+- Java (`java`)
+- C (`c`)
+- C++ (`cpp`)
+
+Support meaning:
+- JS and Python: full demonstration path with richer semantic mapping.
+- TypeScript/Java/C/C++: parser and mapping wiring is present with generic fallback handling for unmapped nodes.
+
+## Commands
+
+- `codeHear.moveParent`
+- `codeHear.moveNextSibling`
+- `codeHear.movePreviousSibling`
+- `codeHear.selectCurrentBlock`
+- `codeHear.describeCurrentContext`
+- `codeHear.summarizeIntentLocal` (optional, local Ollama only)
+
+## Settings
+
+Key settings (all under `codeHear.*`):
+- `debounceMs`
+- `verbosityProfile`
+- `enableEarcons`
+- `syntaxIncompletePhrase`
+- `maxFileSizeBytes`
+- `speechBackend`
+- `audioTimeoutMs`
+- `earconTickPath`
+- `earconPopPath`
+- `earconSwooshPath`
+- `ollamaEndpoint`
+- `ollamaModel`
+- `ollamaTimeoutMs`
+- `enableDiagnostics`
+
+## Prerequisites
+
+- Node.js 20+
+- npm 10+
+- VS Code 1.89+
+- OS local speech capability:
+  - Windows: PowerShell + `System.Speech`
+  - macOS: `say`
+  - Linux: `espeak` (or change backend strategy)
+- Optional for local AI summary: Ollama running on localhost
+
+## Install / Build / Run
+
+```bash
+npm install
+npm run compile
+npm test
+```
+
+Run extension in debug host:
+1. Open project in VS Code.
+2. Press `F5` (Run Extension).
+3. Open a JS or Python file and move cursor.
+4. Trigger commands from Command Palette (`Ctrl+Shift+P`).
+
+## First 30 Minutes Sanity Script
+
+Windows PowerShell:
+
+```powershell
+./scripts/first-30-minute-sanity.ps1
+```
+
+This script checks:
+- dependency install,
+- compile,
+- test run,
+- parser wasm discovery,
+- optional local Ollama readiness.
+
+## Architecture Overview
+
+Main modules:
+- activation/runtime wiring: `src/extension.ts`
+- parser boot + caching: `src/parsing/*`
+- semantic abstraction + context: `src/semantic/*`
+- narration templating: `src/narration/*`
+- offline speech and earcons: `src/audio/audioManager.ts`
+- structural commands: `src/commands/*`
+- local Ollama integration: `src/ai/*`
+- config loading and validation: `src/config/*`
+
+## Adding A New Language Parser
+
+1. Add language entry to `config/languageRegistry.json`:
+   - `languageId`
+   - parser package name
+   - wasm filename
+   - `aliasGroup`
+2. Install grammar npm package with wasm artifact.
+3. Add node aliases in `config/nodeAliasMappings.json` under the alias group.
+4. Validate compile and run.
+5. Add manual matrix rows and tests.
+
+## Adding New Alias / Narration Templates
+
+1. Update `config/nodeAliasMappings.json`.
+2. Update `config/narrationTemplates.json`.
+3. Ensure fallback remains safe (`unknown`, `error`, parse-status fallback).
+4. Run `npm run compile` and `npm test`.
+
+## Troubleshooting
+
+See `TROUBLESHOOTING.md` for:
+- WASM path failures,
+- parser load issues,
+- no narration,
+- speech backend problems,
+- local Ollama connectivity/model/timeout issues.
+
+## Privacy & Locality
+
+- Core CodeHear pipeline never requires cloud APIs.
+- Optional summarization command refuses non-local Ollama endpoints.
+- No hidden telemetry pipeline is included.

@@ -1,0 +1,261 @@
+{
+  "name": "codehear",
+  "displayName": "CodeHear",
+  "description": "CodeHear provides structural, non-visual code narration for blind developers in VS Code.",
+  "version": "0.1.0",
+  "publisher": "codehear-local",
+  "engines": {
+    "vscode": "^1.89.0"
+  },
+  "categories": [
+    "Accessibility",
+    "Other"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "onLanguage:python",
+    "onLanguage:java",
+    "onLanguage:c",
+    "onLanguage:cpp"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeHear.moveParent",
+        "title": "CodeHear: Move To Parent Node"
+      },
+      {
+        "command": "codeHear.moveNextSibling",
+        "title": "CodeHear: Move To Next Sibling"
+      },
+      {
+        "command": "codeHear.movePreviousSibling",
+        "title": "CodeHear: Move To Previous Sibling"
+      },
+      {
+        "command": "codeHear.selectCurrentBlock",
+        "title": "CodeHear: Select Current Structural Block"
+      },
+      {
+        "command": "codeHear.describeCurrentContext",
+        "title": "CodeHear: Describe Current Context"
+      },
+      {
+        "command": "codeHear.summarizeIntentLocal",
+        "title": "CodeHear: Summarize Intent (Local Ollama)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "codeHear.describeCurrentContext",
+        "key": "ctrl+alt+d",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.moveParent",
+        "key": "ctrl+alt+up",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.moveNextSibling",
+        "key": "ctrl+alt+right",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.movePreviousSibling",
+        "key": "ctrl+alt+left",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.selectCurrentBlock",
+        "key": "ctrl+alt+s",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.summarizeIntentLocal",
+        "key": "ctrl+alt+i",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "CodeHear",
+      "properties": {
+        "codeHear.debounceMs": {
+          "type": "number",
+          "default": 300,
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Debounce interval for cursor-move narration updates in milliseconds."
+        },
+        "codeHear.quickMoveDebounceMs": {
+          "type": "number",
+          "default": 120,
+          "minimum": 20,
+          "maximum": 1000,
+          "description": "Debounce interval used when cursor events arrive rapidly. Lower value improves responsiveness during fast navigation."
+        },
+        "codeHear.minRepeatIntervalMs": {
+          "type": "number",
+          "default": 120,
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Minimum time between identical spoken phrases to avoid repetitive speech spam."
+        },
+        "codeHear.verbosityProfile": {
+          "type": "string",
+          "enum": [
+            "concise",
+            "balanced",
+            "verbose"
+          ],
+          "default": "balanced",
+          "description": "Narration verbosity profile."
+        },
+        "codeHear.enableEarcons": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable local earcons for structural navigation cues."
+        },
+        "codeHear.includeCursorLocation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include line and column location in narration for more precise cursor orientation."
+        },
+        "codeHear.includeScopePath": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include multi-level scope path in narration when available."
+        },
+        "codeHear.syntaxIncompletePhrase": {
+          "type": "string",
+          "default": "Syntax incomplete",
+          "description": "Narration phrase used when parser error nodes are detected."
+        },
+        "codeHear.maxFileSizeBytes": {
+          "type": "number",
+          "default": 800000,
+          "minimum": 10000,
+          "description": "Maximum file size to parse for structural narration. Files larger than this use a fallback message."
+        },
+        "codeHear.speechBackend": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "powershell-sapi",
+            "say",
+            "espeak",
+            "none"
+          ],
+          "default": "auto",
+          "description": "Offline speech backend selection."
+        },
+        "codeHear.audioTimeoutMs": {
+          "type": "number",
+          "default": 9000,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "Timeout used to detect and interrupt hung speech processes."
+        },
+        "codeHear.voiceLocale": {
+          "type": "string",
+          "default": "en-IN",
+          "description": "Preferred speech locale (for example en-IN for Indian English)."
+        },
+        "codeHear.voiceName": {
+          "type": "string",
+          "default": "",
+          "description": "Optional exact voice name. Leave empty to auto-select by locale."
+        },
+        "codeHear.dynamicVoiceStyle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Apply action-based prosody/rate variation to make narration less robotic."
+        },
+        "codeHear.baseSpeechRate": {
+          "type": "number",
+          "default": 0,
+          "minimum": -10,
+          "maximum": 10,
+          "description": "Base speech rate before dynamic style adjustments."
+        },
+        "codeHear.baseSpeechVolume": {
+          "type": "number",
+          "default": 95,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Speech volume for offline audio output."
+        },
+        "codeHear.earconTickPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to local earcon file for minor context updates."
+        },
+        "codeHear.earconPopPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to local earcon file for entering key structures."
+        },
+        "codeHear.earconSwooshPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to local earcon file for structural selection actions."
+        },
+        "codeHear.ollamaEndpoint": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "Local Ollama endpoint. Must resolve to localhost/127.0.0.1/::1."
+        },
+        "codeHear.ollamaModel": {
+          "type": "string",
+          "default": "llama3.2:latest",
+          "description": "Local Ollama model name used by codeHear.summarizeIntentLocal."
+        },
+        "codeHear.ollamaTimeoutMs": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 1000,
+          "maximum": 120000,
+          "description": "Request timeout for local Ollama summarization in milliseconds."
+        },
+        "codeHear.enableDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable CodeHear diagnostics logging output channel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src test --ext .ts",
+    "pretest": "npm run compile && npm run lint",
+    "test": "mocha --require out/test/bootstrap.js \"out/test/**/*.test.js\"",
+    "sanity:first30": "powershell -ExecutionPolicy Bypass -File ./scripts/first-30-minute-sanity.ps1",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "web-tree-sitter": "^0.25.8"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.7",
+    "@types/mock-require": "^3.0.0",
+    "@types/node": "^20.12.7",
+    "@types/vscode": "^1.89.0",
+    "@typescript-eslint/eslint-plugin": "^7.6.0",
+    "@typescript-eslint/parser": "^7.6.0",
+    "eslint": "^8.57.0",
+    "mock-require": "^3.0.3",
+    "mocha": "^10.4.0",
+    "tree-sitter-c": "^0.24.1",
+    "tree-sitter-cpp": "^0.23.4",
+    "tree-sitter-java": "^0.23.5",
+    "tree-sitter-javascript": "^0.25.0",
+    "tree-sitter-python": "^0.25.0",
+    "tree-sitter-typescript": "^0.23.2",
+    "typescript": "5.5.4",
+    "vsce": "^2.15.0"
+  }
+}

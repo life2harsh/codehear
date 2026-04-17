@@ -1,0 +1,24 @@
+{
+  "profiles": {
+    "concise": {
+      "includeParent": true,
+      "includeSibling": false,
+      "includeRange": false
+    },
+    "balanced": {
+      "includeParent": true,
+      "includeSibling": true,
+      "includeRange": true
+    },
+    "verbose": {
+      "includeParent": true,
+      "includeSibling": true,
+      "includeRange": true
+    }
+  },
+  "languageOverlays": {
+    "python": {
+      "append": "Indentation-aware context active."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "templates": {
+    "module": "Inside module {{name}}.",
+    "function": "Function {{name}} taking {{argCount}} arguments.",
+    "class": "Class {{name}}.",
+    "method": "Method {{name}} taking {{argCount}} arguments.",
+    "call": "Call to {{name}} with {{argCount}} arguments.",
+    "loop": "Loop block.",
+    "conditional": "Conditional branch.",
+    "return": "Return statement.",
+    "assignment": "Assignment in scope.",
+    "parameter_list": "Parameter list with {{argCount}} items.",
+    "import": "Import statement.",
+    "block": "Code block.",
+    "error": "{{syntaxIncompletePhrase}} near {{nodeType}}.",
+    "unknown": "Code element {{nodeType}}."
+  },
+  "suffixTemplates": {
+    "parent": "Inside {{parentCategory}} {{parentName}}.",
+    "sibling": "Item {{siblingIndex}} of {{siblingCount}}.",
+    "range": "Span {{lineSpan}} lines.",
+    "scope": "Scope {{scopePath}}.",
+    "detail": "{{detail}}",
+    "location": "Line {{cursorLine}}, column {{cursorColumn}}.",
+    "unsupported": "Language {{languageId}} is not supported in CodeHear yet.",
+    "empty": "Document is empty.",
+    "tooLarge": "File too large for low-latency narration."
+  }
+}

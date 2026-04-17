@@ -1,0 +1,84 @@
+{
+  "languages": [
+    {
+      "languageId": "javascript",
+      "displayName": "JavaScript",
+      "parser": {
+        "packageName": "tree-sitter-javascript",
+        "wasmFile": "tree-sitter-javascript.wasm"
+      },
+      "aliasGroup": "javascript",
+      "semanticRichness": "full"
+    },
+    {
+      "languageId": "javascriptreact",
+      "displayName": "JavaScript (React)",
+      "parser": {
+        "packageName": "tree-sitter-javascript",
+        "wasmFile": "tree-sitter-javascript.wasm"
+      },
+      "aliasGroup": "javascript",
+      "semanticRichness": "partial"
+    },
+    {
+      "languageId": "typescript",
+      "displayName": "TypeScript",
+      "parser": {
+        "packageName": "tree-sitter-typescript",
+        "wasmFile": "tree-sitter-typescript.wasm"
+      },
+      "aliasGroup": "typescript",
+      "semanticRichness": "partial"
+    },
+    {
+      "languageId": "typescriptreact",
+      "displayName": "TypeScript (React)",
+      "parser": {
+        "packageName": "tree-sitter-typescript",
+        "wasmFile": "tree-sitter-tsx.wasm"
+      },
+      "aliasGroup": "typescript",
+      "semanticRichness": "partial"
+    },
+    {
+      "languageId": "python",
+      "displayName": "Python",
+      "parser": {
+        "packageName": "tree-sitter-python",
+        "wasmFile": "tree-sitter-python.wasm"
+      },
+      "aliasGroup": "python",
+      "semanticRichness": "full"
+    },
+    {
+      "languageId": "java",
+      "displayName": "Java",
+      "parser": {
+        "packageName": "tree-sitter-java",
+        "wasmFile": "tree-sitter-java.wasm"
+      },
+      "aliasGroup": "java",
+      "semanticRichness": "partial"
+    },
+    {
+      "languageId": "c",
+      "displayName": "C",
+      "parser": {
+        "packageName": "tree-sitter-c",
+        "wasmFile": "tree-sitter-c.wasm"
+      },
+      "aliasGroup": "c",
+      "semanticRichness": "partial"
+    },
+    {
+      "languageId": "cpp",
+      "displayName": "C++",
+      "parser": {
+        "packageName": "tree-sitter-cpp",
+        "wasmFile": "tree-sitter-cpp.wasm"
+      },
+      "aliasGroup": "cpp",
+      "semanticRichness": "partial"
+    }
+  ]
+}
