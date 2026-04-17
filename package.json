@@ -18,7 +18,34 @@
     "onLanguage:python",
     "onLanguage:java",
     "onLanguage:c",
-    "onLanguage:cpp"
+    "onLanguage:cpp",
+    "onCommand:codeHear.moveParent",
+    "onCommand:codeHear.moveNextSibling",
+    "onCommand:codeHear.movePreviousSibling",
+    "onCommand:codeHear.selectCurrentBlock",
+    "onCommand:codeHear.describeCurrentContext",
+    "onCommand:codeHear.summarizeIntentLocal",
+    "onCommand:codeHear.repeatLastAnnouncement",
+    "onCommand:codeHear.spellCurrentToken",
+    "onCommand:codeHear.speakBreadcrumbPath",
+    "onCommand:codeHear.moveFirstChild",
+    "onCommand:codeHear.jumpNextFunction",
+    "onCommand:codeHear.jumpNextClass",
+    "onCommand:codeHear.jumpNextLoop",
+    "onCommand:codeHear.jumpNextErrorNode",
+    "onCommand:codeHear.fileOrientationSummary",
+    "onCommand:codeHear.audioRadar",
+    "onCommand:codeHear.jumpToNextDiagnostic",
+    "onCommand:codeHear.explainCurrentDiagnostic",
+    "onCommand:codeHear.intentQuery",
+    "onCommand:codeHear.summarizeFunctionChangesSinceSave",
+    "onCommand:codeHear.speakCallPath",
+    "onCommand:codeHear.enterStickyCommandMode",
+    "onCommand:codeHear.repeatLastAction",
+    "onCommand:codeHear.quickContext",
+    "onCommand:codeHear.exportProfile",
+    "onCommand:codeHear.importProfile",
+    "onCommand:codeHear.setupLocalAiGuided"
   ],
   "contributes": {
     "commands": [
@@ -45,38 +72,243 @@
       {
         "command": "codeHear.summarizeIntentLocal",
         "title": "CodeHear: Summarize Intent (Local Ollama)"
+      },
+      {
+        "command": "codeHear.repeatLastAnnouncement",
+        "title": "CodeHear: Repeat Last Announcement"
+      },
+      {
+        "command": "codeHear.spellCurrentToken",
+        "title": "CodeHear: Spell Current Token"
+      },
+      {
+        "command": "codeHear.speakBreadcrumbPath",
+        "title": "CodeHear: Speak Breadcrumb Path"
+      },
+      {
+        "command": "codeHear.moveFirstChild",
+        "title": "CodeHear: Move To First Child Node"
+      },
+      {
+        "command": "codeHear.jumpNextFunction",
+        "title": "CodeHear: Jump To Next Function"
+      },
+      {
+        "command": "codeHear.jumpNextClass",
+        "title": "CodeHear: Jump To Next Class"
+      },
+      {
+        "command": "codeHear.jumpNextLoop",
+        "title": "CodeHear: Jump To Next Loop"
+      },
+      {
+        "command": "codeHear.jumpNextErrorNode",
+        "title": "CodeHear: Jump To Next Error Node"
+      },
+      {
+        "command": "codeHear.fileOrientationSummary",
+        "title": "CodeHear: File Orientation Summary"
+      },
+      {
+        "command": "codeHear.audioRadar",
+        "title": "CodeHear: Audio Radar"
+      },
+      {
+        "command": "codeHear.jumpToNextDiagnostic",
+        "title": "CodeHear: Jump To Next Diagnostic"
+      },
+      {
+        "command": "codeHear.explainCurrentDiagnostic",
+        "title": "CodeHear: Explain Current Diagnostic"
+      },
+      {
+        "command": "codeHear.intentQuery",
+        "title": "CodeHear: Intent Query"
+      },
+      {
+        "command": "codeHear.summarizeFunctionChangesSinceSave",
+        "title": "CodeHear: Summarize Function Changes Since Save"
+      },
+      {
+        "command": "codeHear.speakCallPath",
+        "title": "CodeHear: Speak Call Path"
+      },
+      {
+        "command": "codeHear.enterStickyCommandMode",
+        "title": "CodeHear: Enter Sticky Command Mode"
+      },
+      {
+        "command": "codeHear.repeatLastAction",
+        "title": "CodeHear: Repeat Last Action"
+      },
+      {
+        "command": "codeHear.quickContext",
+        "title": "CodeHear: Quick Context"
+      },
+      {
+        "command": "codeHear.exportProfile",
+        "title": "CodeHear: Export Accessibility Profile"
+      },
+      {
+        "command": "codeHear.importProfile",
+        "title": "CodeHear: Import Accessibility Profile"
+      },
+      {
+        "command": "codeHear.setupLocalAiGuided",
+        "title": "CodeHear: Setup Local AI Guided"
       }
     ],
     "keybindings": [
       {
         "command": "codeHear.describeCurrentContext",
         "key": "ctrl+alt+d",
-        "when": "editorTextFocus"
+        "mac": "cmd+ctrl+d",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
       },
       {
         "command": "codeHear.moveParent",
         "key": "ctrl+alt+up",
-        "when": "editorTextFocus"
+        "mac": "cmd+ctrl+up",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.moveFirstChild",
+        "key": "ctrl+alt+down",
+        "mac": "cmd+ctrl+down",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
       },
       {
         "command": "codeHear.moveNextSibling",
         "key": "ctrl+alt+right",
-        "when": "editorTextFocus"
+        "mac": "cmd+ctrl+right",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
       },
       {
         "command": "codeHear.movePreviousSibling",
         "key": "ctrl+alt+left",
-        "when": "editorTextFocus"
+        "mac": "cmd+ctrl+left",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
       },
       {
-        "command": "codeHear.selectCurrentBlock",
-        "key": "ctrl+alt+s",
-        "when": "editorTextFocus"
+        "command": "codeHear.jumpToNextDiagnostic",
+        "key": "ctrl+alt+e",
+        "mac": "cmd+ctrl+e",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
       },
       {
         "command": "codeHear.summarizeIntentLocal",
         "key": "ctrl+alt+i",
-        "when": "editorTextFocus"
+        "mac": "cmd+ctrl+i",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.quickContext",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+ctrl+q",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.repeatLastAnnouncement",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+ctrl+r",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.spellCurrentToken",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+ctrl+p",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.fileOrientationSummary",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+ctrl+o",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.audioRadar",
+        "key": "ctrl+alt+u",
+        "mac": "cmd+ctrl+u",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.intentQuery",
+        "key": "ctrl+alt+j",
+        "mac": "cmd+ctrl+j",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.enterStickyCommandMode",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+ctrl+m",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.repeatLastAction",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+ctrl+a",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.speakBreadcrumbPath",
+        "key": "ctrl+alt+b",
+        "mac": "cmd+ctrl+b",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.speakCallPath",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+ctrl+c",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.jumpNextFunction",
+        "key": "ctrl+alt+f",
+        "mac": "cmd+ctrl+f",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.jumpNextClass",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+ctrl+k",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.jumpNextLoop",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+ctrl+l",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.jumpNextErrorNode",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+ctrl+n",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.describeCurrentContext",
+        "key": "ctrl+cmd+d",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
+        "command": "codeHear.quickContext",
+        "key": "ctrl+cmd+q",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
+        "command": "codeHear.repeatLastAnnouncement",
+        "key": "ctrl+cmd+r",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
+        "command": "codeHear.jumpToNextDiagnostic",
+        "key": "ctrl+cmd+e",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
+      },
+      {
+        "command": "codeHear.enterStickyCommandMode",
+        "key": "ctrl+cmd+m",
+        "when": "editorTextFocus && codeHear.keybindingPreset == 'voiceover-friendly'"
       }
     ],
     "configuration": {
@@ -103,15 +335,35 @@
           "maximum": 5000,
           "description": "Minimum time between identical spoken phrases to avoid repetitive speech spam."
         },
+        "codeHear.narrationThrottleMs": {
+          "type": "number",
+          "default": 400,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Throttle window for deduplicating repeated narration of the same structural node."
+        },
         "codeHear.verbosityProfile": {
           "type": "string",
           "enum": [
+            "minimal",
+            "standard",
+            "detailed",
             "concise",
             "balanced",
             "verbose"
           ],
-          "default": "balanced",
+          "default": "standard",
           "description": "Narration verbosity profile."
+        },
+        "codeHear.punctuationStyle": {
+          "type": "string",
+          "enum": [
+            "none",
+            "standard",
+            "all"
+          ],
+          "default": "standard",
+          "description": "How punctuation is spoken in narration output."
         },
         "codeHear.enableEarcons": {
           "type": "boolean",
@@ -132,6 +384,51 @@
           "type": "string",
           "default": "Syntax incomplete",
           "description": "Narration phrase used when parser error nodes are detected."
+        },
+        "codeHear.autoAnnounceSyntaxIssues": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically announce syntax issue hints when entering error regions."
+        },
+        "codeHear.autoAnnounceChangedLines": {
+          "type": "boolean",
+          "default": true,
+          "description": "Announce when cursor enters unsaved changed lines."
+        },
+        "codeHear.autoFileOrientationOnOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically narrate file orientation summary when a file becomes active."
+        },
+        "codeHear.pushToTalkMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "When enabled, automatic cursor narration is muted and speech occurs only on explicit commands."
+        },
+        "codeHear.screenReaderCoexistenceMode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "balanced",
+            "strict"
+          ],
+          "default": "balanced",
+          "description": "Controls how aggressively CodeHear reduces automatic narration to avoid screen-reader collisions."
+        },
+        "codeHear.keybindingPreset": {
+          "type": "string",
+          "enum": [
+            "nvda-friendly",
+            "voiceover-friendly",
+            "custom"
+          ],
+          "default": "nvda-friendly",
+          "description": "Select default accessible keybinding profile. All keys remain user-remappable."
+        },
+        "codeHear.radarEarconPatterns": {
+          "type": "boolean",
+          "default": false,
+          "description": "Play optional earcon patterns before audio radar summary to represent structure groups."
         },
         "codeHear.maxFileSizeBytes": {
           "type": "number",
@@ -202,22 +499,76 @@
           "default": "",
           "description": "Absolute path to local earcon file for structural selection actions."
         },
+        "codeHear.phoneticSpellingEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use phonetic spelling labels when speaking current token characters."
+        },
         "codeHear.ollamaEndpoint": {
           "type": "string",
           "default": "http://127.0.0.1:11434",
-          "description": "Local Ollama endpoint. Must resolve to localhost/127.0.0.1/::1."
+          "description": "Legacy local Ollama endpoint for backward compatibility with older CodeHear settings."
         },
         "codeHear.ollamaModel": {
           "type": "string",
           "default": "llama3.2:latest",
-          "description": "Local Ollama model name used by codeHear.summarizeIntentLocal."
+          "description": "Legacy local Ollama model setting kept for compatibility."
         },
         "codeHear.ollamaTimeoutMs": {
           "type": "number",
           "default": 12000,
           "minimum": 1000,
           "maximum": 120000,
-          "description": "Request timeout for local Ollama summarization in milliseconds."
+          "description": "Legacy local Ollama timeout setting kept for compatibility."
+        },
+        "codeHear.localAI.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable local AI on-demand commands. Cursor narration remains non-AI and offline."
+        },
+        "codeHear.localAI.provider": {
+          "type": "string",
+          "enum": [
+            "ollama"
+          ],
+          "default": "ollama",
+          "description": "Local AI provider. Only Ollama is supported."
+        },
+        "codeHear.localAI.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Base URL for local Ollama service. Must be localhost only."
+        },
+        "codeHear.localAI.model": {
+          "type": "string",
+          "default": "llama3.2:latest",
+          "description": "Local Ollama model to use for on-demand AI features."
+        },
+        "codeHear.localAI.timeoutMs": {
+          "type": "number",
+          "default": 2500,
+          "minimum": 500,
+          "maximum": 120000,
+          "description": "Timeout for local AI requests in milliseconds."
+        },
+        "codeHear.localAI.maxTokens": {
+          "type": "number",
+          "default": 220,
+          "minimum": 32,
+          "maximum": 4096,
+          "description": "Maximum generated tokens for local AI responses."
+        },
+        "codeHear.localAI.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Sampling temperature for local AI generation."
+        },
+        "codeHear.localAI.spokenNoticeEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Speak a notice before local AI actions: Using local AI summary."
         },
         "codeHear.enableDiagnostics": {
           "type": "boolean",

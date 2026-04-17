@@ -22,6 +22,18 @@ const sanitizeSentence = (text: string): string =>
     .replace(/\s+\./g, ".")
     .trim();
 
+const normalizeProfileName = (profileName: VerbosityProfileName): "concise" | "balanced" | "verbose" => {
+  if (profileName === "minimal" || profileName === "concise") {
+    return "concise";
+  }
+
+  if (profileName === "standard" || profileName === "balanced") {
+    return "balanced";
+  }
+
+  return "verbose";
+};
+
 export class TemplateEngine {
   public constructor(
     private readonly templates: NarrationTemplateConfig,
@@ -48,9 +60,24 @@ export class TemplateEngine {
 
     const parts: string[] = [];
 
+    const normalizedProfileName = normalizeProfileName(profileName);
+    if (normalizedProfileName === "concise") {
+      parts.push(this.renderConciseLocationPrefix(context));
+    } else {
+      parts.push(this.renderLocationPrefix(context));
+    }
+
     parts.push(this.renderPrimary(primaryTemplate, context, syntaxIncompletePhrase));
 
-    const profile = this.profiles.profiles[profileName] ?? this.profiles.profiles.balanced;
+    const profile =
+      this.profiles.profiles[normalizedProfileName] ??
+      this.profiles.profiles.standard ??
+      this.profiles.profiles.balanced ??
+      this.profiles.profiles.concise ?? {
+        includeParent: true,
+        includeSibling: false,
+        includeRange: false,
+      };
 
     if (profile.includeParent && context.parentCategory) {
       const parentTemplate = this.templates.suffixTemplates.parent;
@@ -93,7 +120,7 @@ export class TemplateEngine {
       parts.push(replaceTokens(detailTemplate, { detail: context.detail }));
     }
 
-    if (options.includeCursorLocation) {
+    if (options.includeCursorLocation && normalizedProfileName !== "concise") {
       const locationTemplate =
         this.templates.suffixTemplates.location ?? "Line {{cursorLine}}, column {{cursorColumn}}.";
       parts.push(
@@ -109,6 +136,18 @@ export class TemplateEngine {
     }
 
     return sanitizeSentence(parts.filter(Boolean).join(" "));
+  }
+
+  private renderLocationPrefix(context: SemanticContext): string {
+    const scope =
+      context.scopePath ??
+      (context.parentCategory ? `${context.parentCategory} ${context.parentName ?? "current scope"}` : "current scope");
+
+    return sanitizeSentence(`Inside ${scope}, line ${context.cursorLine}, in ${context.category} ${context.name}.`);
+  }
+
+  private renderConciseLocationPrefix(context: SemanticContext): string {
+    return sanitizeSentence(`Line ${context.cursorLine}, ${context.category} ${context.name}.`);
   }
 
   private renderPrimary(template: string, context: SemanticContext, syntaxIncompletePhrase: string): string {

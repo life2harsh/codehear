@@ -63,10 +63,15 @@ export interface SemanticContext {
 
 export type NarrationAction = "cursor" | "move" | "select" | "describe" | "error" | "unsupported";
 
+export type EarconOverride = "tick" | "pop" | "swoosh";
+
 export interface NarrationRequest {
   action: NarrationAction;
   context?: SemanticContext;
   fallbackMessage?: string;
+  dedupeKey?: string;
+  forceSpeak?: boolean;
+  earconOverride?: EarconOverride;
 }
 
 export interface PositionPoint {

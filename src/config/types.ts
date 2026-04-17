@@ -26,19 +26,51 @@ export interface NarrationTemplateConfig {
   suffixTemplates: Record<string, string>;
 }
 
-export type VerbosityProfileName = "concise" | "balanced" | "verbose";
+export type VerbosityProfileName =
+  | "minimal"
+  | "standard"
+  | "detailed"
+  | "concise"
+  | "balanced"
+  | "verbose";
+
+export type PunctuationStyle = "none" | "standard" | "all";
+
+export type ScreenReaderCoexistenceMode = "off" | "balanced" | "strict";
+
+export type KeybindingPreset = "nvda-friendly" | "voiceover-friendly" | "custom";
 
 export type SpeechBackend = "auto" | "powershell-sapi" | "say" | "espeak" | "none";
+
+export interface LocalAISettings {
+  enabled: boolean;
+  provider: "ollama";
+  baseUrl: string;
+  model: string;
+  timeoutMs: number;
+  maxTokens: number;
+  temperature: number;
+  spokenNoticeEnabled: boolean;
+}
 
 export interface CodeHearSettings {
   debounceMs: number;
   quickMoveDebounceMs: number;
   minRepeatIntervalMs: number;
+  narrationThrottleMs: number;
   verbosityProfile: VerbosityProfileName;
+  punctuationStyle: PunctuationStyle;
   enableEarcons: boolean;
   includeCursorLocation: boolean;
   includeScopePath: boolean;
   syntaxIncompletePhrase: string;
+  autoAnnounceSyntaxIssues: boolean;
+  autoAnnounceChangedLines: boolean;
+  autoFileOrientationOnOpen: boolean;
+  pushToTalkMode: boolean;
+  screenReaderCoexistenceMode: ScreenReaderCoexistenceMode;
+  keybindingPreset: KeybindingPreset;
+  radarEarconPatterns: boolean;
   maxFileSizeBytes: number;
   speechBackend: SpeechBackend;
   audioTimeoutMs: number;
@@ -50,9 +82,11 @@ export interface CodeHearSettings {
   earconTickPath: string;
   earconPopPath: string;
   earconSwooshPath: string;
+  phoneticSpellingEnabled: boolean;
   ollamaEndpoint: string;
   ollamaModel: string;
   ollamaTimeoutMs: number;
+  localAI: LocalAISettings;
   enableDiagnostics: boolean;
 }
 
@@ -63,7 +97,7 @@ export interface ProfileSettings {
 }
 
 export interface NarrationProfilesConfig {
-  profiles: Record<VerbosityProfileName, ProfileSettings>;
+  profiles: Partial<Record<VerbosityProfileName, ProfileSettings>>;
   languageOverlays: Record<string, { append?: string }>;
 }
 

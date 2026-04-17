@@ -22,7 +22,29 @@
 | Any supported | Earcon optional behavior | Enable earcons and set paths | Earcons play for cursor/move/select actions when file exists |
 | Any supported | No active editor command | Close editors and run command | Graceful "No active editor" narration |
 | Any supported | Describe current context | Run `codeHear.describeCurrentContext` | Speaks resolved semantic context |
+| Any supported | Repeat last announcement | Trigger any narration, then run `codeHear.repeatLastAnnouncement` | Last phrase repeats even when anti-spam dedupe is active |
+| Any supported | Spell current token | Place cursor on symbol and run `codeHear.spellCurrentToken` | Token characters are spoken (phonetic if enabled) |
+| Any supported | Breadcrumb narration | Run `codeHear.speakBreadcrumbPath` in nested scope | Speaks root -> current node path |
+| Any supported | First-child navigation | Run `codeHear.moveFirstChild` on a node with children | Cursor moves to first named child and narrates context |
+| Any supported | Jump next function/class/loop | Run jump commands repeatedly | Cursor moves to next matching structural node or narrates clear not-found reason |
+| Any supported | Jump next error node | Introduce syntax error, run `codeHear.jumpNextErrorNode` | Navigates via nearest valid ancestor and speaks syntax incomplete hint |
+| Any supported | File orientation summary | Run `codeHear.fileOrientationSummary` | Speaks class/function/loop counts, diagnostics count, current section, landmarks |
+| Any supported | Auto orientation on open | Enable `autoFileOrientationOnOpen`, switch files | Orientation summary auto-runs on active editor change |
+| Any supported | Audio radar | Run `codeHear.audioRadar` | Speaks compact file map including nesting depth; optional earcon cues when enabled |
+| Any supported | Push-to-talk mode | Enable `pushToTalkMode`, move cursor, run explicit commands | Auto cursor narration is muted; explicit commands still speak |
+| Any supported | Screen-reader coexistence balanced | Set coexistence to `balanced`, move cursor rapidly | Short/noisy micro-movements are reduced |
+| Any supported | Sticky command mode | Run `codeHear.enterStickyCommandMode` and execute multiple picks | Commands execute repeatedly without reopening command palette until exit |
+| Any supported | Repeat last action | Run a structural command, then `codeHear.repeatLastAction` | Previous CodeHear command reruns |
+| Any supported | Quick context | Run `codeHear.quickContext` | Concise location/context narration |
+| Any supported | Change-aware narration | Edit file without saving and move into changed lines | "Changed line n" is spoken on entering changed regions |
+| Any supported | Function changes summary | Run `codeHear.summarizeFunctionChangesSinceSave` | Speaks changed-line counts and risk hints for current function/scope |
+| Any supported | Diagnostic jump mode | Run `codeHear.jumpToNextDiagnostic` | Cursor jumps to next diagnostic and speaks root-cause/fix pattern hint |
+| Any supported | Diagnostic explain mode | Run `codeHear.explainCurrentDiagnostic` | Speaks deterministic explanation with optional local AI enhancement |
+| Any supported | Intent query | Run `codeHear.intentQuery`, ask natural query, select result action | Ranked results are presented; user can jump or read summary |
+| Any supported | Call path narration | Run `codeHear.speakCallPath` on callable symbol | Best-effort caller -> callee narration with confidence phrase |
+| Any supported | Profile export/import | Run `codeHear.exportProfile`, then `codeHear.importProfile` | JSON profile is written and reapplied successfully |
 | Any supported | Diagnostics | Enable diagnostics and exercise commands | Output channel logs parser/backend events |
 | Any supported + Ollama local | Local summarize command success | Start Ollama, run command | Speaks one-sentence local summary |
+| Any supported + Ollama local | Guided local AI setup | Run `codeHear.setupLocalAiGuided` | Service health is checked, model picker appears, selected model is saved |
 | Any supported + Ollama local | Ollama missing model | Use unknown model and run command | Clear model-missing guidance |
 | Any supported + Ollama local | Remote endpoint blocked | Set non-local endpoint and run command | Command fails with strict local-only boundary message |

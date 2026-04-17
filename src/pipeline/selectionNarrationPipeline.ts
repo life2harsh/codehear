@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { ChangeTracker } from "../change/changeTracker";
 import { CodeHearSettings, NarrationTemplateConfig } from "../config/types";
 import { Logger } from "../diagnostics/logger";
 import { NarrationService } from "../narration/narrationService";
@@ -9,6 +10,8 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
   private debounceHandle?: NodeJS.Timeout;
   private sequence = 0;
   private lastSelectionEventAt = 0;
+  private lastAutoPositionByDocument = new Map<string, vscode.Position>();
+  private lastChangedLineAnnouncementByDocument = new Map<string, number>();
 
   public constructor(
     private readonly semanticService: SemanticContextService,
@@ -16,6 +19,7 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
     private readonly templates: NarrationTemplateConfig,
     private readonly settingsProvider: () => CodeHearSettings,
     private readonly logger: Logger,
+    private readonly changeTracker?: ChangeTracker,
   ) {}
 
   public onSelectionChange(event: vscode.TextEditorSelectionChangeEvent): void {
@@ -24,9 +28,27 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
     }
 
     const settings = this.settingsProvider();
-    const ticket = ++this.sequence;
     const editor = event.textEditor;
     const activePosition = event.selections[0].active;
+
+    if (settings.pushToTalkMode || settings.screenReaderCoexistenceMode === "strict") {
+      return;
+    }
+
+    const documentKey = editor.document.uri.toString();
+    const previousPosition = this.lastAutoPositionByDocument.get(documentKey);
+    if (
+      settings.screenReaderCoexistenceMode === "balanced" &&
+      previousPosition &&
+      previousPosition.line === activePosition.line &&
+      Math.abs(previousPosition.character - activePosition.character) <= 1
+    ) {
+      return;
+    }
+
+    this.lastAutoPositionByDocument.set(documentKey, activePosition);
+
+    const ticket = ++this.sequence;
     const now = Date.now();
     const elapsedSinceLastSelection = now - this.lastSelectionEventAt;
     this.lastSelectionEventAt = now;
@@ -67,6 +89,33 @@ export class SelectionNarrationPipeline implements vscode.Disposable {
       const fallback = buildParseFallbackMessage(resolution.parseContext, this.templates);
       await this.narrationService.narrate({ action: "unsupported", fallbackMessage: fallback }, settings);
       return;
+    }
+
+    if (settings.autoAnnounceChangedLines && this.changeTracker?.isLineChanged(editor.document.uri, position.line)) {
+      const key = editor.document.uri.toString();
+      const lastLine = this.lastChangedLineAnnouncementByDocument.get(key);
+      if (lastLine !== position.line) {
+        this.lastChangedLineAnnouncementByDocument.set(key, position.line);
+        await this.narrationService.narrate(
+          {
+            action: "describe",
+            fallbackMessage: `Changed line ${position.line + 1}.`,
+            dedupeKey: `changed-line:${key}:${position.line}`,
+          },
+          settings,
+        );
+      }
+    }
+
+    if (settings.autoAnnounceSyntaxIssues && resolution.context.hasSyntaxError) {
+      await this.narrationService.narrate(
+        {
+          action: "error",
+          fallbackMessage: `${settings.syntaxIncompletePhrase} near ${resolution.context.nodeType}.`,
+          dedupeKey: `syntax:${editor.document.uri.toString()}:${resolution.context.node.id}`,
+        },
+        settings,
+      );
     }
 
     await this.narrationService.narrate({ action: "cursor", context: resolution.context }, settings);

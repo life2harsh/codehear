@@ -185,6 +185,9 @@ export class AudioManager {
 
     if (settings.enableEarcons && earcon) {
       await this.playEarcon(earcon, settings);
+      if (token !== this.currentToken) {
+        return;
+      }
     }
 
     const speechSpec = this.getSpeechSpec(phrase, settings, action);
@@ -193,7 +196,19 @@ export class AudioManager {
       return;
     }
 
+    if (token !== this.currentToken) {
+      return;
+    }
+
     await this.spawnInterruptibleSpeech(speechSpec, token, settings.audioTimeoutMs);
+  }
+
+  public async playEarconCue(kind: EarconKind, settings: CodeHearSettings): Promise<void> {
+    if (!settings.enableEarcons) {
+      return;
+    }
+
+    await this.playEarcon(kind, settings);
   }
 
   public stop(): void {

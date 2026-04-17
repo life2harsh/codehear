@@ -20,6 +20,8 @@ CodeHear adds AST-driven structural narration so movement and commands can speak
 - Graceful handling of malformed or incomplete syntax.
 - Data-driven language extensibility through registry, alias mapping, and templates.
 - Strict local-only boundary for optional AI summarization (`codeHear.summarizeIntentLocal`) through localhost Ollama only.
+- Push-to-talk and screen-reader coexistence modes for production accessibility workflows.
+- Strict interruptible single-channel speech with anti-spam dedupe and repeat-on-demand.
 
 ## Supported Languages
 
@@ -40,27 +42,74 @@ Support meaning:
 - `codeHear.moveParent`
 - `codeHear.moveNextSibling`
 - `codeHear.movePreviousSibling`
+- `codeHear.moveFirstChild`
+- `codeHear.jumpNextFunction`
+- `codeHear.jumpNextClass`
+- `codeHear.jumpNextLoop`
+- `codeHear.jumpNextErrorNode`
 - `codeHear.selectCurrentBlock`
 - `codeHear.describeCurrentContext`
+- `codeHear.quickContext`
+- `codeHear.speakBreadcrumbPath`
+- `codeHear.fileOrientationSummary`
+- `codeHear.audioRadar`
+- `codeHear.jumpToNextDiagnostic`
+- `codeHear.explainCurrentDiagnostic`
+- `codeHear.intentQuery`
+- `codeHear.speakCallPath`
+- `codeHear.summarizeFunctionChangesSinceSave`
+- `codeHear.repeatLastAnnouncement`
+- `codeHear.spellCurrentToken`
+- `codeHear.enterStickyCommandMode`
+- `codeHear.repeatLastAction`
+- `codeHear.exportProfile`
+- `codeHear.importProfile`
 - `codeHear.summarizeIntentLocal` (optional, local Ollama only)
+- `codeHear.setupLocalAiGuided`
 
 ## Settings
 
 Key settings (all under `codeHear.*`):
 - `debounceMs`
+- `quickMoveDebounceMs`
 - `verbosityProfile`
+- `punctuationStyle`
+- `narrationThrottleMs`
 - `enableEarcons`
+- `radarEarconPatterns`
 - `syntaxIncompletePhrase`
+- `autoAnnounceSyntaxIssues`
+- `autoAnnounceChangedLines`
+- `autoFileOrientationOnOpen`
+- `pushToTalkMode`
+- `screenReaderCoexistenceMode`
+- `keybindingPreset`
 - `maxFileSizeBytes`
 - `speechBackend`
 - `audioTimeoutMs`
+- `phoneticSpellingEnabled`
 - `earconTickPath`
 - `earconPopPath`
 - `earconSwooshPath`
 - `ollamaEndpoint`
 - `ollamaModel`
 - `ollamaTimeoutMs`
+- `localAI.enabled`
+- `localAI.provider`
+- `localAI.baseUrl`
+- `localAI.model`
+- `localAI.timeoutMs`
+- `localAI.maxTokens`
+- `localAI.temperature`
+- `localAI.spokenNoticeEnabled`
 - `enableDiagnostics`
+
+## Accessibility Workflow Notes
+
+- Use `codeHear.keybindingPreset` to switch default bindings between `nvda-friendly`, `voiceover-friendly`, and `custom`.
+- Enable `codeHear.pushToTalkMode` to silence auto cursor narration and speak only on explicit commands.
+- Use `codeHear.enterStickyCommandMode` for fast repeated actions without reopening the command palette.
+- Use `codeHear.exportProfile` and `codeHear.importProfile` to share team accessibility profiles.
 
 ## Prerequisites
 
@@ -86,6 +135,12 @@ Run extension in debug host:
 2. Press `F5` (Run Extension).
 3. Open a JS or Python file and move cursor.
 4. Trigger commands from Command Palette (`Ctrl+Shift+P`).
+
+Optional local AI setup:
+1. Ensure Ollama is installed and running locally (`ollama serve`).
+2. Run `CodeHear: Setup Local AI Guided`.
+3. Select an installed model from the guided picker.
+4. Use `codeHear.summarizeIntentLocal`, `codeHear.explainCurrentDiagnostic`, `codeHear.intentQuery`, or `codeHear.summarizeFunctionChangesSinceSave`.
 
 ## First 30 Minutes Sanity Script
 

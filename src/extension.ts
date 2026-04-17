@@ -1,18 +1,25 @@
 import * as vscode from "vscode";
+import { OrientationRadarService } from "./analysis/orientationRadarService";
 import { AudioManager } from "./audio/audioManager";
+import { LocalAiService } from "./ai/localAiService";
 import { LocalIntentCommand } from "./ai/localIntentCommand";
-import { OllamaClient } from "./ai/ollamaClient";
+import { SetupLocalAiGuidedCommand } from "./ai/setupLocalAiGuidedCommand";
+import { CallPathService } from "./callpath/callPathService";
+import { ChangeTracker } from "./change/changeTracker";
 import { ConfigLoader } from "./config/configLoader";
 import { LanguageRegistry } from "./config/languageRegistry";
 import { loadEffectiveSettings } from "./config/settings";
 import { CodeHearSettings } from "./config/types";
 import { StructuralCommands } from "./commands/structuralCommands";
+import { DiagnosticInsightService } from "./diagnostics/diagnosticInsightService";
 import { Logger } from "./diagnostics/logger";
+import { IntentQueryService } from "./intent/intentQueryService";
 import { NarrationService } from "./narration/narrationService";
 import { TemplateEngine } from "./narration/templateEngine";
 import { DocumentAstService } from "./parsing/documentAstService";
 import { ParserManager } from "./parsing/parserManager";
 import { SelectionNarrationPipeline } from "./pipeline/selectionNarrationPipeline";
+import { ProfileService } from "./profile/profileService";
 import { AliasResolver } from "./semantic/aliasResolver";
 import { ContextExtractor } from "./semantic/contextExtractor";
 import { SemanticContextService } from "./semantic/semanticContextService";
@@ -30,6 +37,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     if (!currentSettings) {
       currentSettings = loadEffectiveSettings(runtimeConfig.defaultSettings);
       logger.setEnabled(currentSettings.enableDiagnostics);
+      void vscode.commands.executeCommand("setContext", "codeHear.keybindingPreset", currentSettings.keybindingPreset);
     }
     return currentSettings;
   };
@@ -40,10 +48,17 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
   const aliasResolver = new AliasResolver(runtimeConfig.nodeAliases);
   const contextExtractor = new ContextExtractor(aliasResolver, runtimeConfig.profiles);
   const semanticService = new SemanticContextService(parserService, languageRegistry, contextExtractor);
+  const orientationRadarService = new OrientationRadarService(aliasResolver);
+  const diagnosticInsightService = new DiagnosticInsightService();
+  const intentQueryService = new IntentQueryService(aliasResolver);
+  const changeTracker = new ChangeTracker();
+  const callPathService = new CallPathService();
+  const profileService = new ProfileService();
 
   const audioManager = new AudioManager(logger);
   const templateEngine = new TemplateEngine(runtimeConfig.narrationTemplates, runtimeConfig.profiles);
   const narrationService = new NarrationService(templateEngine, audioManager);
+  const localAiService = new LocalAiService(logger);
 
   const structuralCommands = new StructuralCommands(
     semanticService,
@@ -51,18 +66,28 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     runtimeConfig.narrationTemplates,
     settingsProvider,
     logger,
+    orientationRadarService,
+    diagnosticInsightService,
+    intentQueryService,
+    changeTracker,
+    callPathService,
+    localAiService,
+    profileService,
+    audioManager,
   );
   structuralCommands.register(context);
 
-  const ollamaClient = new OllamaClient(logger);
   const localIntentCommand = new LocalIntentCommand(
     semanticService,
     narrationService,
-    ollamaClient,
+    localAiService,
     runtimeConfig.narrationTemplates,
     settingsProvider,
   );
   localIntentCommand.register(context);
+
+  const setupLocalAiGuidedCommand = new SetupLocalAiGuidedCommand(narrationService, localAiService, settingsProvider);
+  setupLocalAiGuidedCommand.register(context);
 
   const selectionPipeline = new SelectionNarrationPipeline(
     semanticService,
@@ -70,25 +95,43 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
     runtimeConfig.narrationTemplates,
     settingsProvider,
     logger,
+    changeTracker,
   );
 
   context.subscriptions.push(
     selectionPipeline,
     vscode.window.onDidChangeTextEditorSelection((event) => selectionPipeline.onSelectionChange(event)),
+    vscode.workspace.onDidChangeTextDocument((event) => {
+      changeTracker.markDocumentChange(event);
+    }),
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      changeTracker.clearDocument(document.uri);
+    }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("codeHear")) {
         currentSettings = loadEffectiveSettings(runtimeConfig.defaultSettings);
         logger.setEnabled(currentSettings.enableDiagnostics);
+        void vscode.commands.executeCommand("setContext", "codeHear.keybindingPreset", currentSettings.keybindingPreset);
         logger.info("CodeHear settings reloaded from workspace configuration.");
       }
     }),
     vscode.workspace.onDidCloseTextDocument((document) => {
       parserService.clearTreeForDocument(document.uri);
+      changeTracker.clearDocument(document.uri);
+    }),
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      const settings = settingsProvider();
+      if (!editor || !settings.autoFileOrientationOnOpen) {
+        return;
+      }
+
+      void structuralCommands.fileOrientationSummary(editor);
     }),
     {
       dispose: () => {
         narrationService.stop();
         parserService.dispose();
+        changeTracker.dispose();
         audioManager.dispose();
       },
     },

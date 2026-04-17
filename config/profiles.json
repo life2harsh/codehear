@@ -1,5 +1,20 @@
 {
   "profiles": {
+    "minimal": {
+      "includeParent": true,
+      "includeSibling": false,
+      "includeRange": false
+    },
+    "standard": {
+      "includeParent": true,
+      "includeSibling": true,
+      "includeRange": false
+    },
+    "detailed": {
+      "includeParent": true,
+      "includeSibling": true,
+      "includeRange": true
+    },
     "concise": {
       "includeParent": true,
       "includeSibling": false,

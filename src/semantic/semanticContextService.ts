@@ -18,6 +18,17 @@ export class SemanticContextService {
     private readonly contextExtractor: ContextExtractor,
   ) {}
 
+  public async getParseContext(
+    document: vscode.TextDocument,
+    settings: CodeHearSettings,
+  ): Promise<ParseContext> {
+    return this.parserService.parseDocument(document, settings);
+  }
+
+  public getLanguageConfig(languageId: string) {
+    return this.languageRegistry.find(languageId);
+  }
+
   public async resolveAtPosition(
     editor: vscode.TextEditor,
     position: vscode.Position,
