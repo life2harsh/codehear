@@ -29,6 +29,8 @@ It narrates code structure (functions, classes, loops, call paths, diagnostics, 
 - Java (`java`)
 - C (`c`)
 - C++ (`cpp`)
+- Go (`go`)
+- Rust (`rust`)
 
 ## Install, Build, Validate
 

@@ -79,6 +79,26 @@
       },
       "aliasGroup": "cpp",
       "semanticRichness": "partial"
+    },
+    {
+      "languageId": "go",
+      "displayName": "Go",
+      "parser": {
+        "packageName": "tree-sitter-go",
+        "wasmFile": "tree-sitter-go.wasm"
+      },
+      "aliasGroup": "go",
+      "semanticRichness": "partial"
+    },
+    {
+      "languageId": "rust",
+      "displayName": "Rust",
+      "parser": {
+        "packageName": "tree-sitter-rust",
+        "wasmFile": "tree-sitter-rust.wasm"
+      },
+      "aliasGroup": "rust",
+      "semanticRichness": "partial"
     }
   ]
 }

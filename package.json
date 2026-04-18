@@ -14,11 +14,15 @@
   "main": "./out/src/extension.js",
   "activationEvents": [
     "onLanguage:javascript",
+    "onLanguage:javascriptreact",
     "onLanguage:typescript",
+    "onLanguage:typescriptreact",
     "onLanguage:python",
     "onLanguage:java",
     "onLanguage:c",
-    "onLanguage:cpp"
+    "onLanguage:cpp",
+    "onLanguage:go",
+    "onLanguage:rust"
   ],
   "contributes": {
     "commands": [
@@ -936,6 +940,8 @@
     "package": "vsce package"
   },
   "dependencies": {
+    "tree-sitter-go": "^0.25.0",
+    "tree-sitter-rust": "^0.24.0",
     "web-tree-sitter": "^0.25.8"
   },
   "devDependencies": {
@@ -946,8 +952,8 @@
     "@typescript-eslint/eslint-plugin": "^7.6.0",
     "@typescript-eslint/parser": "^7.6.0",
     "eslint": "^8.57.0",
-    "mock-require": "^3.0.3",
     "mocha": "^10.4.0",
+    "mock-require": "^3.0.3",
     "tree-sitter-c": "^0.24.1",
     "tree-sitter-cpp": "^0.23.4",
     "tree-sitter-java": "^0.23.5",

@@ -29,10 +29,13 @@ Write-Host "[5/7] Verifying grammar wasm files" -ForegroundColor Yellow
 $required = @(
   @{ package = 'tree-sitter-javascript'; wasm = 'tree-sitter-javascript.wasm' },
   @{ package = 'tree-sitter-typescript'; wasm = 'tree-sitter-typescript.wasm' },
+  @{ package = 'tree-sitter-typescript'; wasm = 'tree-sitter-tsx.wasm' },
   @{ package = 'tree-sitter-python'; wasm = 'tree-sitter-python.wasm' },
   @{ package = 'tree-sitter-java'; wasm = 'tree-sitter-java.wasm' },
   @{ package = 'tree-sitter-c'; wasm = 'tree-sitter-c.wasm' },
-  @{ package = 'tree-sitter-cpp'; wasm = 'tree-sitter-cpp.wasm' }
+  @{ package = 'tree-sitter-cpp'; wasm = 'tree-sitter-cpp.wasm' },
+  @{ package = 'tree-sitter-go'; wasm = 'tree-sitter-go.wasm' },
+  @{ package = 'tree-sitter-rust'; wasm = 'tree-sitter-rust.wasm' }
 )
 
 foreach ($entry in $required) {
@@ -55,7 +58,7 @@ try {
 
 Write-Host "[7/7] Next manual validation" -ForegroundColor Yellow
 Write-Host "1. Press F5 in VS Code to launch extension host." -ForegroundColor White
-Write-Host "2. Open JS and Python sample files." -ForegroundColor White
+Write-Host "2. Open sample files for JavaScript/JSX, TypeScript/TSX, Python, Java, C, C++, Go, and Rust." -ForegroundColor White
 Write-Host "3. Move cursor and run CodeHear commands from Command Palette." -ForegroundColor White
 
 Write-Host "[CodeHear] Sanity checks complete." -ForegroundColor Cyan

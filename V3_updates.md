@@ -12,6 +12,7 @@ Date: 2026-04-18
 - Added mode context propagation through VS Code context keys.
 
 Primary files:
+
 - src/workflows/modeManagerService.ts
 - src/commands/ecosystemCommands.ts
 - src/extension.ts
@@ -24,6 +25,7 @@ Primary files:
 - Added persisted mission state for step-based continuity.
 
 Primary files:
+
 - src/workflows/missionEngineService.ts
 - src/commands/ecosystemCommands.ts
 - MISSIONS_GUIDE.md
@@ -35,8 +37,11 @@ Primary files:
 - Added mission commands.
 - Added sticky-mode exit command and improved quick context behavior.
 - Extended keybindings for new command families.
+- Added explicit activation coverage for React language IDs so automatic narration works in JSX and TSX sessions.
+- Added explicit activation coverage for Go and Rust so narration auto-starts in those language sessions too.
 
 Primary files:
+
 - package.json
 - src/commands/ecosystemCommands.ts
 - src/commands/structuralCommands.ts
@@ -50,6 +55,7 @@ Primary files:
 - Standardized spoken notice phrasing to "Using local AI reasoning."
 
 Primary files:
+
 - src/ai/setupLocalAiGuidedCommand.ts
 - src/ai/localIntentCommand.ts
 - src/workflows/repoInsightService.ts
@@ -62,6 +68,7 @@ Primary files:
 - Improved call-path lookup anchoring on enclosing symbol selection range.
 
 Primary files:
+
 - src/extension.ts
 - src/audio/audioManager.ts
 - src/pipeline/selectionNarrationPipeline.ts
@@ -75,6 +82,7 @@ Primary files:
 - Exported parser utilities for targeted tests.
 
 Primary file:
+
 - src/workflows/prReviewService.ts
 
 ## 7) Config Model Expansion and Alignment
@@ -83,11 +91,15 @@ Primary file:
 - Added normalization and compatibility aliases in runtime settings loader.
 - Expanded defaults and fallback config for new settings.
 - Expanded profile import/export setting coverage.
+- Expanded configured parser/alias coverage with Go and Rust language registry + semantic alias mappings.
 
 Primary files:
+
 - src/config/types.ts
 - src/config/settings.ts
 - src/config/configLoader.ts
+- config/languageRegistry.json
+- config/nodeAliasMappings.json
 - config/defaultSettings.json
 - src/profile/profileService.ts
 
@@ -100,6 +112,7 @@ Primary files:
 - Updated legacy docs/accessibility guide to point to root authoritative guide.
 
 Primary files:
+
 - README.md
 - USER_POV_EXTENSION_GUIDE.md
 - ACCESSIBILITY_GUIDE.md
@@ -113,16 +126,20 @@ Primary files:
 ## 9) Test Expansion and Regression Coverage
 
 - Added new test suites for call path, mission engine, mode manager, narration behavior, PR parser, and profile serialization.
+- Added activation-coverage regression test to ensure every language in config/languageRegistry.json is represented in package activation events.
+- Added alias-coverage and fallback-parity assertions to prevent language registry and alias drift.
 - Updated bootstrap mock utilities for newer APIs used by test flows.
 - Updated local AI test fixture shape for expanded settings model.
 
 Primary files:
+
 - test/callPathService.test.ts
 - test/missionEngineService.test.ts
 - test/modeManagerService.test.ts
 - test/narrationService.test.ts
 - test/prReviewService.test.ts
 - test/profileService.test.ts
+- test/languageActivationCoverage.test.ts
 - test/bootstrap.ts
 - test/localAiService.test.ts
 
@@ -132,16 +149,23 @@ Primary files:
 - Added contribution inspection helper script.
 - Added demo flow script.
 - Added local workspace defaults for local AI.
+- Added tree-sitter Go and Rust parser packages to extension dependencies.
+- Updated first-30-minute sanity script to validate TSX/Go/Rust grammar wasm and to call out manual validation across JavaScript/JSX, TypeScript/TSX, Python, Java, C, C++, Go, and Rust.
 
 Primary files:
+
 - tsconfig.json
 - _print_contributes.js
 - scripts/demo-v22-flow.ps1
+- scripts/first-30-minute-sanity.ps1
+- package.json
+- package-lock.json
 - .vscode/settings.json
 
 ## Complete File Inventory Added After V2.2
 
-New files (18):
+New files (19):
+
 - .vscode/settings.json
 - ACCESSIBILITY_GUIDE.md
 - MISSIONS_GUIDE.md
@@ -160,14 +184,20 @@ New files (18):
 - test/narrationService.test.ts
 - test/prReviewService.test.ts
 - test/profileService.test.ts
+- test/languageActivationCoverage.test.ts
 
-Modified files (23):
+Modified files (27):
+
 - README.md
 - TROUBLESHOOTING.md
 - config/defaultSettings.json
+- config/languageRegistry.json
+- config/nodeAliasMappings.json
 - docs/accessibility-guide.md
 - docs/manual-validation-matrix.md
 - package.json
+- package-lock.json
+- scripts/first-30-minute-sanity.ps1
 - src/ai/localIntentCommand.ts
 - src/ai/setupLocalAiGuidedCommand.ts
 - src/audio/audioManager.ts
@@ -191,16 +221,20 @@ Modified files (23):
 - README.md: Rewritten as complete ecosystem and user workflow guide.
 - TROUBLESHOOTING.md: Clarified troubleshooting structure, wording, and fix steps.
 - config/defaultSettings.json: Expanded defaults for new settings model.
+- config/languageRegistry.json: Expanded configured parser coverage with Go and Rust language definitions.
+- config/nodeAliasMappings.json: Added Go and Rust semantic alias mappings for structural narration categories.
 - docs/accessibility-guide.md: Converted to legacy pointer doc to root guide.
 - docs/manual-validation-matrix.md: Added broader accessibility QA checklist.
-- package.json: Added new commands, keybindings, and expanded configuration schema.
+- package.json: Added new commands, keybindings, expanded configuration schema, activation coverage for jsx/tsx/go/rust, and tree-sitter Go/Rust dependencies.
+- package-lock.json: Captured lockfile updates for tree-sitter Go and Rust dependency additions.
+- scripts/first-30-minute-sanity.ps1: Added TSX/Go/Rust grammar wasm validation and broadened manual multi-language validation guidance.
 - src/ai/localIntentCommand.ts: Standardized local reasoning spoken notice phrase.
 - src/ai/setupLocalAiGuidedCommand.ts: Improved setup flow and stale-settings-safe quick test.
 - src/audio/audioManager.ts: Voice payload expansion plus stdin-write hardening.
 - src/callpath/callPathService.ts: Symbol-anchored reference lookup and safer self-filtering.
 - src/commands/structuralCommands.ts: Added sticky exit command and mode-aware quick context.
 - src/commands/workflowCommands.ts: Added local reasoning notices in workflow paths.
-- src/config/configLoader.ts: Added fallback settings for new config surface.
+- src/config/configLoader.ts: Added fallback language/alias coverage for jsx/tsx/go/rust and expanded settings defaults.
 - src/config/settings.ts: Added normalization/mapping logic for expanded settings.
 - src/config/types.ts: Added ecosystem mode, voice settings, and related config types.
 - src/extension.ts: Added ecosystem/mission wiring and reliability catches on startup narration.
@@ -228,6 +262,7 @@ V3 is the complete post-V2.2 expansion and hardening release:
 - ecosystem-mode driven
 - mission-guided
 - local-first reasoning support
+- multi-language ready via parser and semantic abstraction layers (JavaScript/JSX, TypeScript/TSX, Python, Java, C, C++, Go, Rust with extensible registry design)
 - broader settings/profile model
 - documentation-complete
 - regression-tested
