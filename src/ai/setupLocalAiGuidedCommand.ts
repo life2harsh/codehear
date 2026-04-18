@@ -91,7 +91,9 @@ export class SetupLocalAiGuidedCommand {
     await config.update("localAI.enabled", true, vscode.ConfigurationTarget.Workspace);
     await config.update("localAI.provider", "ollama", vscode.ConfigurationTarget.Workspace);
     await config.update("localAI.baseUrl", settings.localAI.baseUrl, vscode.ConfigurationTarget.Workspace);
+    await config.update("ollamaEndpoint", settings.localAI.baseUrl, vscode.ConfigurationTarget.Workspace);
     await config.update("localAI.model", selectedModel, vscode.ConfigurationTarget.Workspace);
+    await config.update("ollamaModel", selectedModel, vscode.ConfigurationTarget.Workspace);
 
     let quickTest = "Quick test unavailable.";
     const updatedSettings: CodeHearSettings = {

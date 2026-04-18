@@ -78,6 +78,7 @@ export interface LocalAISettings {
   maxTokens: number;
   temperature: number;
   spokenNoticeEnabled: boolean;
+  streamResponses?: boolean;
 }
 
 export interface VoiceSettings {

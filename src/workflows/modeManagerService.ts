@@ -109,19 +109,30 @@ const MODE_BY_ID = new Map(MODE_DEFINITIONS.map((mode) => [mode.id, mode]));
 
 const MODE_SYNONYMS: Record<EcosystemMode, string[]> = {
   ide: ["ide", "editor", "code mode", "coding"],
-  repohear: ["repohear", "repo hear", "repo", "repository"],
-  debughear: ["debughear", "debug hear", "debug", "debugging"],
-  reviewhear: ["reviewhear", "review hear", "review", "code review", "pr review"],
-  testhear: ["testhear", "test hear", "test", "testing"],
-  learnhear: ["learnhear", "learn hear", "learn", "learning"],
-  terminalhear: ["terminalhear", "terminal hear", "terminal", "console"],
-  githear: ["githear", "git hear", "git", "source control"],
-  dochear: ["dochear", "doc hear", "docs", "documentation"],
-  securityhear: ["securityhear", "security hear", "security", "secure"],
-  perfhear: ["perfhear", "perf hear", "performance", "perf"],
-  collabhear: ["collabhear", "collab hear", "collab", "collaboration", "handoff"],
-  focushear: ["focushear", "focus hear", "focus", "low vision"],
+  repohear: ["repohear", "repo hear", "repo here", "repo", "repository"],
+  debughear: ["debughear", "debug hear", "debug here", "debug", "debugging"],
+  reviewhear: ["reviewhear", "review hear", "review here", "review", "code review", "pr review"],
+  testhear: ["testhear", "test hear", "test here", "test", "testing"],
+  learnhear: ["learnhear", "learn hear", "learn here", "learn", "learning"],
+  terminalhear: ["terminalhear", "terminal hear", "terminal here", "terminal", "console"],
+  githear: ["githear", "git hear", "git here", "git", "source control"],
+  dochear: ["dochear", "doc hear", "doc here", "docs", "documentation"],
+  securityhear: ["securityhear", "security hear", "security here", "security", "secure"],
+  perfhear: ["perfhear", "perf hear", "perf here", "performance", "perf"],
+  collabhear: ["collabhear", "collab hear", "collab here", "collab", "collaboration", "handoff"],
+  focushear: ["focushear", "focus hear", "focus here", "focus", "low vision"],
 };
+
+const normalizeVoiceText = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/\bgto\b/g, "go to")
+    .replace(/\bgoto\b/g, "go to")
+    .replace(/\bswtic\b/g, "switch")
+    .replace(/\bswich\b/g, "switch")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const normalizeAlias = (value: string): string => value.toLowerCase().trim().replace(/\s+/g, " ");
 
@@ -183,11 +194,7 @@ export class ModeManagerService {
   }
 
   public parseVoiceIntent(rawText: string): VoiceModeResolution {
-    const normalizedText = rawText
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+    const normalizedText = normalizeVoiceText(rawText);
 
     if (!normalizedText) {
       return { normalizedText, matches: [] };

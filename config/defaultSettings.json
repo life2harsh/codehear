@@ -61,7 +61,8 @@
     "timeoutMs": 2500,
     "maxTokens": 220,
     "temperature": 0.2,
-    "spokenNoticeEnabled": true
+    "spokenNoticeEnabled": true,
+    "streamResponses": true
   },
   "dynamicNarration": {
     "enabled": true,

@@ -62,6 +62,8 @@ Important: CodeHear currently supports voice intent through the `CodeHear: Switc
 - It opens an input box.
 - You can speak via OS dictation or type the phrase.
 - CodeHear parses your phrase into one ecosystem mode.
+- `hear` and `here` variants are accepted for all Hear modes (for example `repo hear` and `repo here`).
+- If voice input is not captured or cannot be mapped, CodeHear opens an accessible mode picker automatically.
 
 ### Accepted Voice Intent Phrases By Mode
 
@@ -85,6 +87,7 @@ Important: CodeHear currently supports voice intent through the `CodeHear: Switc
 
 - "Switch to DebugHear mode"
 - "Go to repo mode"
+- "Switch to repo here mode"
 - "Enable FocusHear"
 - "Switch to PR review"
 
@@ -154,6 +157,7 @@ Important: CodeHear currently supports voice intent through the `CodeHear: Switc
 | `codeHear.switchMode` | CodeHear: Switch Ecosystem Mode | Opens picker and activates selected mode. | Main mode switch method. |
 | `codeHear.switchModeByVoice` | CodeHear: Switch Mode By Voice Intent | Parses spoken/typed phrase into mode. | Use phrase like "switch to debughear". |
 | `codeHear.currentMode` | CodeHear: Speak Current Mode | Speaks active mode and quick context. | Run when unsure of active context. |
+| `codeHear.openActionCenter` | CodeHear: Open Mini Action Center | Opens compact action hub to run common extension commands. | Use as one-place command launcher. |
 | `codeHear.listModes` | CodeHear: List Ecosystem Modes | Opens mode output panel with descriptions and actions. | Run to learn mode purpose and entry cues. |
 
 ### 4) Mission Engine
@@ -174,6 +178,7 @@ Important: CodeHear currently supports voice intent through the `CodeHear: Switc
 | `codeHear.checkLocalAiStatus` | CodeHear: Check Local AI Status | Reports health, model, and installed tags. | Run when local AI commands fail. |
 | `codeHear.selectLocalAiModel` | CodeHear: Select Local AI Model | Picks installed model and updates settings. | Run after pulling new model. |
 | `codeHear.summarizeIntentLocal` | CodeHear: Summarize Intent (Local Ollama) | Gives intent summary for current semantic node. | Run when learning unfamiliar blocks. |
+| `codeHear.pullLocalAiModel` | CodeHear: Pull Local AI Model | Starts `ollama pull` in integrated terminal and syncs model settings. | Run when adding new model locally. |
 | `codeHear.repoOverviewLocal` | CodeHear: Repo Overview (Local Reasoning) | Generates repository orientation narration. | Use for onboarding in unknown repo. |
 | `codeHear.reviewRiskSummaryLocal` | CodeHear: Review Risk Summary (Local Reasoning) | Summarizes PR risk in concise spoken form. | Run before review or merge. |
 | `codeHear.testFailureExplanationLocal` | CodeHear: Test Failure Explanation (Local Reasoning) | Explains pasted test failure text. | Paste assertion/trace and run command. |
@@ -238,6 +243,7 @@ High-use defaults (`nvda-friendly`) include:
 - `Ctrl+Alt+Q`: Quick Context
 - `Ctrl+Alt+S`: Switch Mode
 - `Ctrl+Alt+W`: Switch Mode By Voice Intent
+- `Ctrl+Alt+0`: Open Mini Action Center
 - `Ctrl+Alt+Y`: Speak Current Mode
 - `Ctrl+Alt+E`: Jump To Next Diagnostic
 - `Ctrl+Alt+M`: Enter Sticky Command Mode

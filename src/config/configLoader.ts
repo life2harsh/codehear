@@ -227,6 +227,7 @@ const FALLBACK_SETTINGS: CodeHearSettings = {
     maxTokens: 220,
     temperature: 0.2,
     spokenNoticeEnabled: true,
+    streamResponses: true,
   },
   dynamicNarration: {
     enabled: true,

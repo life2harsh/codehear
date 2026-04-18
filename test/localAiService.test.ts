@@ -89,6 +89,7 @@ const baseSettings: CodeHearSettings = {
     maxTokens: 200,
     temperature: 0.2,
     spokenNoticeEnabled: false,
+    streamResponses: true,
   },
   enableDiagnostics: true,
 };
@@ -150,6 +151,80 @@ describe("LocalAiService", () => {
     assert.deepEqual(models, ["llama3.2:latest", "qwen2.5:latest"]);
   });
 
+  it("falls back to legacy local ollama endpoint when localAI.baseUrl is non-local", async () => {
+    const calledUrls: string[] = [];
+    globalThis.fetch = (async (input: URL | RequestInfo) => {
+      calledUrls.push(String(input));
+      return {
+        ok: true,
+        text: async () => JSON.stringify({ models: [{ name: "llama3.2:latest" }] }),
+      } as Response;
+    }) as never;
+
+    const service = new LocalAiService(new Logger());
+    const models = await service.listModels({
+      ...baseSettings,
+      localAI: {
+        ...baseSettings.localAI,
+        baseUrl: "https://example.com",
+      },
+      ollamaEndpoint: "http://127.0.0.1:11434",
+    });
+
+    assert.deepEqual(models, ["llama3.2:latest"]);
+    assert.match(calledUrls[0], /^http:\/\/127\.0\.0\.1:11434\/api\/tags/);
+  });
+
+  it("retries generation with fallback installed model when configured model is missing", async () => {
+    const attemptedModels: string[] = [];
+    globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
+      const url = String(input);
+
+      if (url.includes("/api/tags")) {
+        return {
+          ok: true,
+          text: async () => JSON.stringify({ models: [{ name: "qwen2.5:latest" }] }),
+        } as Response;
+      }
+
+      if (url.includes("/api/generate")) {
+        const body = JSON.parse(String(init?.body ?? "{}")) as { model?: string };
+        attemptedModels.push(body.model ?? "unknown");
+
+        if (body.model === "missing-model:latest") {
+          return {
+            ok: false,
+            status: 404,
+            text: async () => "model 'missing-model:latest' not found",
+          } as Response;
+        }
+
+        return {
+          ok: true,
+          text: async () => JSON.stringify({ response: "fallback-ok" }),
+        } as Response;
+      }
+
+      return {
+        ok: false,
+        status: 404,
+        text: async () => "unknown route",
+      } as Response;
+    }) as never;
+
+    const service = new LocalAiService(new Logger());
+    const response = await service.generate("hello", {
+      ...baseSettings,
+      localAI: {
+        ...baseSettings.localAI,
+        model: "missing-model:latest",
+      },
+    });
+
+    assert.equal(response, "fallback-ok");
+    assert.deepEqual(attemptedModels, ["missing-model:latest", "qwen2.5:latest"]);
+  });
+
   it("maps timeout to deterministic local AI timeout error", async () => {
     globalThis.fetch =
       ((_: URL, init: RequestInit | undefined) =>
@@ -171,6 +246,45 @@ describe("LocalAiService", () => {
         return true;
       },
     );
+  });
+
+  it("parses streamed json-line response payload when stream mode is enabled", async () => {
+    globalThis.fetch = (async () =>
+      ({
+        ok: true,
+        text: async () =>
+          `${JSON.stringify({ response: "Hello ", done: false })}\n${JSON.stringify({ response: "world.", done: true })}\n`,
+      }) as Response) as never;
+
+    const service = new LocalAiService(new Logger());
+    const response = await service.generate("hello", {
+      ...baseSettings,
+      localAI: {
+        ...baseSettings.localAI,
+        streamResponses: true,
+      },
+    });
+
+    assert.equal(response, "Hello world.");
+  });
+
+  it("parses non-streamed response payload when stream mode is disabled", async () => {
+    globalThis.fetch = (async () =>
+      ({
+        ok: true,
+        text: async () => JSON.stringify({ response: "non-stream-ok" }),
+      }) as Response) as never;
+
+    const service = new LocalAiService(new Logger());
+    const response = await service.generate("hello", {
+      ...baseSettings,
+      localAI: {
+        ...baseSettings.localAI,
+        streamResponses: false,
+      },
+    });
+
+    assert.equal(response, "non-stream-ok");
   });
 
   it("fails deterministically when local AI is disabled", async () => {

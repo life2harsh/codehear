@@ -13,6 +13,7 @@
   ],
   "main": "./out/src/extension.js",
   "activationEvents": [
+    "onCommand:codeHear.openActionCenter",
     "onLanguage:javascript",
     "onLanguage:javascriptreact",
     "onLanguage:typescript",
@@ -131,6 +132,10 @@
         "title": "CodeHear: Switch Mode By Voice Intent"
       },
       {
+        "command": "codeHear.openActionCenter",
+        "title": "CodeHear: Open Mini Action Center"
+      },
+      {
         "command": "codeHear.currentMode",
         "title": "CodeHear: Speak Current Mode"
       },
@@ -157,6 +162,10 @@
       {
         "command": "codeHear.checkLocalAiStatus",
         "title": "CodeHear: Check Local AI Status"
+      },
+      {
+        "command": "codeHear.pullLocalAiModel",
+        "title": "CodeHear: Pull Local AI Model"
       },
       {
         "command": "codeHear.selectLocalAiModel",
@@ -391,6 +400,12 @@
         "key": "ctrl+alt+w",
         "mac": "cmd+ctrl+w",
         "when": "editorTextFocus && codeHear.keybindingPreset == 'nvda-friendly'"
+      },
+      {
+        "command": "codeHear.openActionCenter",
+        "key": "ctrl+alt+0",
+        "mac": "cmd+ctrl+0",
+        "when": "editorTextFocus"
       },
       {
         "command": "codeHear.currentMode",
@@ -644,6 +659,14 @@
         "when": "editorTextFocus"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "codeHear.openActionCenter",
+          "when": "true"
+        }
+      ]
+    },
     "configuration": {
       "title": "CodeHear",
       "properties": {
@@ -1064,6 +1087,11 @@
           "type": "boolean",
           "default": true,
           "description": "Speak a notice before local AI actions: Using local AI reasoning."
+        },
+        "codeHear.localAI.streamResponses": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use Ollama streaming responses for faster and more reliable local AI output assembly."
         },
         "codeHear.dynamicNarration.enabled": {
           "type": "boolean",

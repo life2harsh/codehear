@@ -70,6 +70,12 @@ There are 3 main ways:
 
 Use command: `CodeHear: Switch Mode By Voice Intent`.
 
+Blind-friendly behavior:
+
+- If speech is not captured, CodeHear opens an accessible mode picker automatically.
+- If phrase parsing fails, CodeHear opens the same picker so mode switching is still possible without re-speaking.
+- `hear` and `here` variants are both accepted (for example `repo hear` and `repo here`).
+
 Accepted keywords:
 
 - IDE: `ide`, `editor`, `code mode`, `coding`
@@ -90,6 +96,7 @@ Examples:
 
 - "switch to debughear mode"
 - "go to repo mode"
+- "switch to repo here mode"
 - "enable focushear"
 
 ## 7) Full Command Catalog (All Contributed Commands)
@@ -131,6 +138,7 @@ Examples:
 
 ### C) Modes and Missions
 
+- `codeHear.openActionCenter`
 - `codeHear.switchMode`
 - `codeHear.switchModeByVoice`
 - `codeHear.currentMode`
@@ -145,6 +153,7 @@ Examples:
 
 - `codeHear.setupLocalAiGuided`
 - `codeHear.checkLocalAiStatus`
+- `codeHear.pullLocalAiModel`
 - `codeHear.selectLocalAiModel`
 - `codeHear.summarizeIntentLocal`
 - `codeHear.repoOverviewLocal`
@@ -199,9 +208,15 @@ Common choices:
 ### How to set up and verify local AI
 
 1. Run `CodeHear: Setup Local AI Guided`.
-2. Run `CodeHear: Check Local AI Status`.
+2. If needed, run `CodeHear: Pull Local AI Model` (starts `ollama pull` in terminal).
 3. Run `CodeHear: Select Local AI Model`.
-4. Run a local reasoning command like `CodeHear: Repo Overview (Local Reasoning)`.
+4. Run `CodeHear: Check Local AI Status`.
+
+5. Understand model resilience behavior:
+	- If configured model is missing, CodeHear retries using a closest installed model automatically.
+	- If `codeHear.localAI.baseUrl` is invalid or non-local, CodeHear can fall back to legacy `codeHear.ollamaEndpoint` when local.
+
+6. Run a local reasoning command like `CodeHear: Repo Overview (Local Reasoning)`.
 
 ### What local AI is used for
 
@@ -316,6 +331,7 @@ Defaults shown are from the extension manifest.
 - `Ctrl+Alt+Q` quick context
 - `Ctrl+Alt+S` switch mode
 - `Ctrl+Alt+W` switch mode by voice intent
+- `Ctrl+Alt+0` open mini action center
 - `Ctrl+Alt+Y` current mode
 - `Ctrl+Alt+E` jump to next diagnostic
 - `Ctrl+Alt+M` enter sticky command mode

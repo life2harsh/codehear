@@ -342,6 +342,7 @@ export const loadEffectiveSettings = (defaults: CodeHearSettings): CodeHearSetti
       maxTokens: clamp(config.get<number>("localAI.maxTokens", defaults.localAI.maxTokens), 32, 4096),
       temperature: clamp(config.get<number>("localAI.temperature", defaults.localAI.temperature), 0, 1),
       spokenNoticeEnabled: config.get<boolean>("localAI.spokenNoticeEnabled", defaults.localAI.spokenNoticeEnabled),
+      streamResponses: config.get<boolean>("localAI.streamResponses", defaults.localAI.streamResponses ?? true),
     },
     dynamicNarration: {
       enabled: config.get<boolean>(

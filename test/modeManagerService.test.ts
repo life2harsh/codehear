@@ -94,6 +94,24 @@ describe("ModeManagerService", () => {
     assert.deepEqual(resolution.matches, ["debughear"]);
   });
 
+  it("accepts here and hear variants for RepoHear", () => {
+    const memory = new MemoryStore();
+    const service = new ModeManagerService(memory as never);
+
+    const resolution = service.parseVoiceIntent("switch to repo here mode");
+
+    assert.deepEqual(resolution.matches, ["repohear"]);
+  });
+
+  it("normalizes common speech command typos", () => {
+    const memory = new MemoryStore();
+    const service = new ModeManagerService(memory as never);
+
+    const resolution = service.parseVoiceIntent("swtic to debug here");
+
+    assert.deepEqual(resolution.matches, ["debughear"]);
+  });
+
   it("returns multiple matches for ambiguous voice intent", () => {
     const memory = new MemoryStore();
     const service = new ModeManagerService(memory as never);
