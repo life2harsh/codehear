@@ -85,28 +85,35 @@ export class EcosystemCommands {
     private readonly repoInsightService: RepoInsightService,
     private readonly prReviewService: PrReviewService,
     private readonly sessionMemoryService: SessionMemoryService,
+    private readonly onCommandExecuted?: (commandId: string) => void,
   ) {}
 
   public register(context: vscode.ExtensionContext): void {
+    const register = (commandId: string, handler: () => Promise<void>): vscode.Disposable =>
+      vscode.commands.registerCommand(commandId, async () => {
+        this.onCommandExecuted?.(commandId);
+        await handler();
+      });
+
     context.subscriptions.push(
       this.modeOutput,
       this.aiOutput,
       this.handoffOutput,
-      vscode.commands.registerCommand("codeHear.switchMode", async () => this.switchMode()),
-      vscode.commands.registerCommand("codeHear.switchModeByVoice", async () => this.switchModeByVoice()),
-      vscode.commands.registerCommand("codeHear.currentMode", async () => this.currentMode()),
-      vscode.commands.registerCommand("codeHear.listModes", async () => this.listModes()),
-      vscode.commands.registerCommand("codeHear.startMission", async () => this.startMission()),
-      vscode.commands.registerCommand("codeHear.nextMissionStep", async () => this.nextMissionStep()),
-      vscode.commands.registerCommand("codeHear.repeatMissionStep", async () => this.repeatMissionStep()),
-      vscode.commands.registerCommand("codeHear.missionStatus", async () => this.missionStatus()),
-      vscode.commands.registerCommand("codeHear.completeMission", async () => this.completeMission()),
-      vscode.commands.registerCommand("codeHear.checkLocalAiStatus", async () => this.checkLocalAiStatus()),
-      vscode.commands.registerCommand("codeHear.selectLocalAiModel", async () => this.selectLocalAiModel()),
-      vscode.commands.registerCommand("codeHear.repoOverviewLocal", async () => this.repoOverviewLocal()),
-      vscode.commands.registerCommand("codeHear.reviewRiskSummaryLocal", async () => this.reviewRiskSummaryLocal()),
-      vscode.commands.registerCommand("codeHear.testFailureExplanationLocal", async () => this.testFailureExplanationLocal()),
-      vscode.commands.registerCommand("codeHear.generateHandoffSummary", async () => this.generateHandoffSummary()),
+      register("codeHear.switchMode", async () => this.switchMode()),
+      register("codeHear.switchModeByVoice", async () => this.switchModeByVoice()),
+      register("codeHear.currentMode", async () => this.currentMode()),
+      register("codeHear.listModes", async () => this.listModes()),
+      register("codeHear.startMission", async () => this.startMission()),
+      register("codeHear.nextMissionStep", async () => this.nextMissionStep()),
+      register("codeHear.repeatMissionStep", async () => this.repeatMissionStep()),
+      register("codeHear.missionStatus", async () => this.missionStatus()),
+      register("codeHear.completeMission", async () => this.completeMission()),
+      register("codeHear.checkLocalAiStatus", async () => this.checkLocalAiStatus()),
+      register("codeHear.selectLocalAiModel", async () => this.selectLocalAiModel()),
+      register("codeHear.repoOverviewLocal", async () => this.repoOverviewLocal()),
+      register("codeHear.reviewRiskSummaryLocal", async () => this.reviewRiskSummaryLocal()),
+      register("codeHear.testFailureExplanationLocal", async () => this.testFailureExplanationLocal()),
+      register("codeHear.generateHandoffSummary", async () => this.generateHandoffSummary()),
     );
   }
 
@@ -515,7 +522,13 @@ export class EcosystemCommands {
 
   private async applySuggestedModeForMission(template: MissionTemplateId, settings: CodeHearSettings): Promise<void> {
     const suggestedMode: EcosystemMode =
-      template === "bug-fix" ? "debughear" : template === "review" ? "reviewhear" : "ide";
+      template === "bug-fix"
+        ? "debughear"
+        : template === "review"
+          ? "reviewhear"
+          : template === "test-fix"
+            ? "testhear"
+            : "ide";
 
     await this.modeManager.setCurrentMode(suggestedMode, settings);
   }

@@ -67,6 +67,8 @@ export type KeybindingPreset = "nvda-friendly" | "voiceover-friendly" | "custom"
 
 export type SpeechBackend = "auto" | "powershell-sapi" | "say" | "espeak" | "none";
 
+export type SonarDepthMapping = "linear" | "stepped" | "sensitive";
+
 export interface LocalAISettings {
   enabled: boolean;
   provider: "ollama";
@@ -85,6 +87,57 @@ export interface VoiceSettings {
   preferredName: string;
   pausePunctuation: boolean;
   style: VoiceStyle;
+}
+
+export interface DynamicNarrationSettings {
+  enabled: boolean;
+  maxShiftPerMinute: number;
+}
+
+export interface FatigueGuardSettings {
+  enabled: boolean;
+  checkpointMinutes: number;
+}
+
+export interface IntentEngineSettings {
+  enabled: boolean;
+  transitionDebounceMs: number;
+}
+
+export interface SuggestionEngineSettings {
+  enabled: boolean;
+  maxQueueSize: number;
+}
+
+export interface RiskPulseSettings {
+  enabled: boolean;
+  announceThreshold: number;
+  highRiskInterruptEnabled: boolean;
+}
+
+export interface MissionAutopilotSettings {
+  enabled: boolean;
+}
+
+export interface ContextRescueSettings {
+  autoEnabled: boolean;
+  cooldownMs: number;
+}
+
+export interface SonarSettings {
+  enabled: boolean;
+  intensity: number;
+  depthMapping: SonarDepthMapping;
+  errorProximityAlerts: boolean;
+}
+
+export interface PredictionSettings {
+  enabled: boolean;
+  minConfidence: number;
+}
+
+export interface HandoffReadinessSettings {
+  enabled: boolean;
 }
 
 export interface CodeHearSettings {
@@ -137,6 +190,16 @@ export interface CodeHearSettings {
   ollamaTimeoutMs: number;
   localAI: LocalAISettings;
   enableDiagnostics: boolean;
+  dynamicNarration?: DynamicNarrationSettings;
+  fatigueGuard?: FatigueGuardSettings;
+  intentEngine?: IntentEngineSettings;
+  suggestionEngine?: SuggestionEngineSettings;
+  riskPulse?: RiskPulseSettings;
+  missionAutopilot?: MissionAutopilotSettings;
+  contextRescue?: ContextRescueSettings;
+  sonar?: SonarSettings;
+  prediction?: PredictionSettings;
+  handoffReadiness?: HandoffReadinessSettings;
 }
 
 export interface ProfileSettings {

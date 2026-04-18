@@ -63,5 +63,46 @@
     "temperature": 0.2,
     "spokenNoticeEnabled": true
   },
+  "dynamicNarration": {
+    "enabled": true,
+    "maxShiftPerMinute": 6
+  },
+  "fatigueGuard": {
+    "enabled": true,
+    "checkpointMinutes": 20
+  },
+  "intentEngine": {
+    "enabled": true,
+    "transitionDebounceMs": 700
+  },
+  "suggestionEngine": {
+    "enabled": true,
+    "maxQueueSize": 4
+  },
+  "riskPulse": {
+    "enabled": true,
+    "announceThreshold": 60,
+    "highRiskInterruptEnabled": true
+  },
+  "missionAutopilot": {
+    "enabled": true
+  },
+  "contextRescue": {
+    "autoEnabled": true,
+    "cooldownMs": 45000
+  },
+  "sonar": {
+    "enabled": false,
+    "intensity": 3,
+    "depthMapping": "linear",
+    "errorProximityAlerts": true
+  },
+  "prediction": {
+    "enabled": true,
+    "minConfidence": 0.5
+  },
+  "handoffReadiness": {
+    "enabled": true
+  },
   "enableDiagnostics": true
 }

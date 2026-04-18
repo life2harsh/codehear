@@ -67,6 +67,47 @@ const settings: CodeHearSettings = {
     temperature: 0.2,
     spokenNoticeEnabled: true,
   },
+  dynamicNarration: {
+    enabled: true,
+    maxShiftPerMinute: 8,
+  },
+  fatigueGuard: {
+    enabled: true,
+    checkpointMinutes: 25,
+  },
+  intentEngine: {
+    enabled: true,
+    transitionDebounceMs: 900,
+  },
+  suggestionEngine: {
+    enabled: true,
+    maxQueueSize: 6,
+  },
+  riskPulse: {
+    enabled: true,
+    announceThreshold: 55,
+    highRiskInterruptEnabled: true,
+  },
+  missionAutopilot: {
+    enabled: true,
+  },
+  contextRescue: {
+    autoEnabled: true,
+    cooldownMs: 50000,
+  },
+  sonar: {
+    enabled: true,
+    intensity: 4,
+    depthMapping: "sensitive",
+    errorProximityAlerts: true,
+  },
+  prediction: {
+    enabled: true,
+    minConfidence: 0.7,
+  },
+  handoffReadiness: {
+    enabled: true,
+  },
   enableDiagnostics: true,
 };
 
@@ -80,5 +121,8 @@ describe("ProfileService", () => {
     assert.equal(serialized["voice.pitch"], 3);
     assert.equal(serialized["voice.style"], "expressive");
     assert.equal(serialized.syntaxErrorAutoAnnounce, true);
+    assert.equal(serialized["dynamicNarration.maxShiftPerMinute"], 8);
+    assert.equal(serialized["sonar.depthMapping"], "sensitive");
+    assert.equal(serialized["prediction.minConfidence"], 0.7);
   });
 });

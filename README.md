@@ -160,7 +160,7 @@ Important: CodeHear currently supports voice intent through the `CodeHear: Switc
 
 | Command ID | Command Palette Title | What it does | How to use |
 | --- | --- | --- | --- |
-| `codeHear.startMission` | CodeHear: Start Mission | Starts Bug-Fix, Feature, or Review mission template. | Select template, then enter mission goal. |
+| `codeHear.startMission` | CodeHear: Start Mission | Starts Bug-Fix, Feature, Review, or Test-Fix mission template. | Select template, then enter mission goal. |
 | `codeHear.nextMissionStep` | CodeHear: Next Mission Step | Advances mission to next step. | Run after completing current step. |
 | `codeHear.repeatMissionStep` | CodeHear: Repeat Mission Step | Repeats current mission instruction. | Run when you need current step repeated. |
 | `codeHear.missionStatus` | CodeHear: Mission Status | Speaks template, step, and completion state. | Use in long sessions to re-sync. |
@@ -201,6 +201,29 @@ Important: CodeHear currently supports voice intent through the `CodeHear: Switc
 | `codeHear.exportProfile` | CodeHear: Export Accessibility Profile | Exports accessibility settings as JSON. | Use to back up/share setup. |
 | `codeHear.importProfile` | CodeHear: Import Accessibility Profile | Imports profile JSON to workspace settings. | Use to apply team/user presets quickly. |
 
+### 8) Dynamic Intelligence Layer (A-I)
+
+| Command ID | Command Palette Title | What it does | How to use |
+| --- | --- | --- | --- |
+| `codeHear.currentIntentState` | CodeHear: Current Intent State | Speaks current inferred intent state and confidence. | Run to verify what CodeHear thinks you are doing. |
+| `codeHear.explainWhyCurrentState` | CodeHear: Explain Why Current Intent State | Speaks intent state plus reasons from recent signals. | Run when state feels wrong and you want reasoning. |
+| `codeHear.suggestNextAction` | CodeHear: Suggest Next Action | Speaks top next-best action from dynamic queue. | Run as lightweight guidance during debug/review loops. |
+| `codeHear.acceptSuggestedAction` | CodeHear: Accept Suggested Action | Executes the top queued action (or speaks fallback). | Run to confirm queue recommendation immediately. |
+| `codeHear.dismissSuggestedAction` | CodeHear: Dismiss Suggested Action | Removes top queued action. | Run when suggestion is low-value for current goal. |
+| `codeHear.readSuggestionQueue` | CodeHear: Read Suggestion Queue | Opens output queue and narrates top suggestion. | Run to inspect ranked queue before acting. |
+| `codeHear.currentRiskPulse` | CodeHear: Current Risk Pulse | Speaks current risk level, score, and confidence. | Run before commits or when edits feel risky. |
+| `codeHear.explainRiskPulse` | CodeHear: Explain Risk Pulse | Explains why pulse is high/medium/low. | Run to understand risk drivers in current file. |
+| `codeHear.jumpToTopRiskRegion` | CodeHear: Jump To Top Risk Region | Moves cursor to highest-risk tracked region. | Run for risk-first review and fix order. |
+| `codeHear.enableMissionAutopilot` | CodeHear: Enable Mission Autopilot | Turns on automatic mission replanning. | Enable for long multi-step debugging sessions. |
+| `codeHear.disableMissionAutopilot` | CodeHear: Disable Mission Autopilot | Turns off automatic mission replanning. | Disable for strict manual mission control. |
+| `codeHear.contextRescueNow` | CodeHear: Context Rescue Now | Speaks drift recovery summary with landmarks and intent. | Run when feeling disoriented in deep code. |
+| `codeHear.toggleAutoContextRescue` | CodeHear: Toggle Auto Context Rescue | Toggles automatic rescue trigger. | Run to control proactive rescue behavior. |
+| `codeHear.predictNextLocations` | CodeHear: Predict Next Locations | Generates top predicted next jump targets. | Run before repeated diagnostic/changed-line jumps. |
+| `codeHear.jumpPredictedLocation1` | CodeHear: Jump Predicted Location 1 | Jumps to top prediction if confidence passes threshold. | Use with keyboard-only prediction workflow. |
+| `codeHear.jumpPredictedLocation2` | CodeHear: Jump Predicted Location 2 | Jumps to second prediction if confidence passes threshold. | Use when first prediction is not relevant. |
+| `codeHear.jumpPredictedLocation3` | CodeHear: Jump Predicted Location 3 | Jumps to third prediction if confidence passes threshold. | Use for broader predicted triage sweep. |
+| `codeHear.handoffReadiness` | CodeHear: Handoff Readiness | Scores readiness and narrates blockers/actions. | Run before shift handoff or PR transfer. |
+
 ## Keybindings (Defaults)
 
 CodeHear ships preset-based keybindings:
@@ -231,6 +254,21 @@ Mission defaults:
 - `Ctrl+Alt+Shift+T`: Start Mission
 - `Ctrl+Alt+]`: Next Mission Step
 - `Ctrl+Alt+[`: Mission Status
+
+Dynamic defaults:
+
+- `Ctrl+Alt+1`: Current Intent State
+- `Ctrl+Alt+2`: Suggest Next Action
+- `Ctrl+Alt+3`: Accept Suggested Action
+- `Ctrl+Alt+4`: Dismiss Suggested Action
+- `Ctrl+Alt+5`: Current Risk Pulse
+- `Ctrl+Alt+6`: Jump To Top Risk Region
+- `Ctrl+Alt+7`: Context Rescue Now
+- `Ctrl+Alt+8`: Predict Next Locations
+- `Ctrl+Alt+9`: Handoff Readiness
+- `Ctrl+Alt+Shift+1`: Jump Predicted Location 1
+- `Ctrl+Alt+Shift+2`: Jump Predicted Location 2
+- `Ctrl+Alt+Shift+3`: Jump Predicted Location 3
 
 ## How To Use Every Feature Group (Practical Flows)
 
@@ -269,6 +307,15 @@ Mission defaults:
 2. Run `codeHear.understandRepo`.
 3. Run `codeHear.repoOverviewLocal`.
 4. Run `codeHear.intentQuery` for targeted search (for example "where is auth token validated").
+
+### Flow F: Dynamic Rescue and Risk-First Fixing
+
+1. Run `codeHear.currentIntentState` to confirm inferred task state.
+2. Run `codeHear.suggestNextAction` and `codeHear.acceptSuggestedAction` for guided next step.
+3. Run `codeHear.currentRiskPulse` and `codeHear.jumpToTopRiskRegion` to prioritize highest-risk edits.
+4. Run `codeHear.predictNextLocations` then jump via `codeHear.jumpPredictedLocation1/2/3`.
+5. Run `codeHear.contextRescueNow` when you lose track.
+6. Run `codeHear.handoffReadiness` before handing work to teammate/reviewer.
 
 ## Settings You Will Use Most
 
@@ -311,6 +358,52 @@ Mission defaults:
 - `codeHear.localAI.temperature`
 - `codeHear.localAI.spokenNoticeEnabled`
 
+### Dynamic Intelligence
+
+- `codeHear.dynamicNarration.enabled`
+- `codeHear.dynamicNarration.maxShiftPerMinute`
+- `codeHear.fatigueGuard.enabled`
+- `codeHear.fatigueGuard.checkpointMinutes`
+- `codeHear.intentEngine.enabled`
+- `codeHear.intentEngine.transitionDebounceMs`
+- `codeHear.suggestionEngine.enabled`
+- `codeHear.suggestionEngine.maxQueueSize`
+- `codeHear.riskPulse.enabled`
+- `codeHear.riskPulse.announceThreshold`
+- `codeHear.riskPulse.highRiskInterruptEnabled`
+- `codeHear.missionAutopilot.enabled`
+- `codeHear.contextRescue.autoEnabled`
+- `codeHear.contextRescue.cooldownMs`
+- `codeHear.sonar.enabled`
+- `codeHear.sonar.intensity`
+- `codeHear.sonar.depthMapping`
+- `codeHear.sonar.errorProximityAlerts`
+- `codeHear.prediction.enabled`
+- `codeHear.prediction.minConfidence`
+- `codeHear.handoffReadiness.enabled`
+
+## Dynamic Triggers and Benefits
+
+The dynamic layer continuously watches navigation, command usage, diagnostics, changed lines, mission state, and context drift signals.
+
+- Blind developers: Faster recovery from disorientation loops via proactive context rescue and intent narration.
+- Visually impaired developers: Lower cognitive load through confidence-ranked next actions and risk-first jumps.
+- Low-vision developers: Better sustained focus with fatigue checkpoints, adaptive verbosity, and sonar cues.
+
+High-value trigger examples:
+
+- Repeated diagnostic jumps plus undo bursts: intent shifts toward debug.
+- Rapid file-switch loops with backtracking: context rescue trigger candidates.
+- Security-sensitive changed lines plus rising diagnostics: risk pulse threshold interrupt.
+- Mission in progress with scope/diagnostic/test changes: autopilot mission replan.
+
+## Deterministic Fallback Behavior
+
+- Local AI failures never block command completion.
+- Suggestions, risk explanations, and test-failure explanations fall back to deterministic local templates.
+- If Ollama is unavailable, CodeHear narrates actionable fix guidance and continues with non-AI output.
+- Push-to-talk and strict screen-reader coexistence still suppress auto narration paths exactly as before.
+
 ## Local AI Policy
 
 - Local AI is optional.
@@ -333,13 +426,23 @@ Mission defaults:
 - Structural command layer: `src/commands/structuralCommands.ts`
 - Workflow command layer: `src/commands/workflowCommands.ts`
 - Ecosystem/mode/mission/local-AI command layer: `src/commands/ecosystemCommands.ts`
+- Dynamic intent/risk/rescue/prediction command layer: `src/commands/dynamicCommands.ts`
 - Mode engine: `src/workflows/modeManagerService.ts`
 - Mission engine: `src/workflows/missionEngineService.ts`
+- Intent state engine: `src/workflows/intentStateEngine.ts`
+- Suggestion engine: `src/workflows/suggestionEngine.ts`
+- Risk pulse service: `src/workflows/riskPulseService.ts`
+- Context rescue service: `src/workflows/contextRescueService.ts`
+- Predictive jump service: `src/workflows/predictiveJumpService.ts`
+- Handoff readiness service: `src/workflows/handoffReadinessService.ts`
+- Sonar cue service: `src/audio/sonarService.ts`
 - Local AI service: `src/ai/localAiService.ts`
 
 ## Current Validation Snapshot
 
 Latest validation run in this repository:
 
-- `npm test`: passing (`31 passing`, `0 failing`)
+- `npm run compile`: passing
+- `npm run lint`: passing
+- `npm test`: passing (`53 passing`, `0 failing`)
 - `npm run sanity:first30`: completed all scripted checks successfully

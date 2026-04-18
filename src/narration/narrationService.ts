@@ -3,6 +3,22 @@ import { TemplateEngine } from "./templateEngine";
 import { NarrationRequest } from "../types/semantic";
 import { AudioManager, EarconKind } from "../audio/audioManager";
 
+type IntentStateForNarration =
+  | "idle"
+  | "explore"
+  | "investigate"
+  | "debug"
+  | "fix"
+  | "verify"
+  | "review"
+  | "handoff"
+  | "stuck";
+
+export interface AdaptiveNarrationContext {
+  intentState: IntentStateForNarration;
+  intentConfidence: number;
+}
+
 const pickEarcon = (
   action: NarrationRequest["action"],
   settings: CodeHearSettings,
@@ -92,23 +108,32 @@ export class NarrationService {
   private lastPhrase = "";
   private lastDedupeKey = "";
   private lastSpokenAt = 0;
+  private readonly profileShiftWindowMs: number[] = [];
+  private lastAdaptiveProfile?: CodeHearSettings["verbosityProfile"];
+  private readonly sessionStartedAt = Date.now();
+  private lastFatigueCheckpointAt = this.sessionStartedAt;
 
   public constructor(
     private readonly templateEngine: TemplateEngine,
     private readonly audioManager: AudioManager,
+    private readonly adaptiveContextProvider?: () => AdaptiveNarrationContext,
   ) {}
 
   public async narrate(request: NarrationRequest, settings: CodeHearSettings): Promise<string> {
+    const activeProfile = this.resolveNarrationProfile(settings);
     const rawPhrase = this.templateEngine.render(
       request,
-      settings.verbosityProfile,
+      activeProfile,
       settings.syntaxIncompletePhrase,
       {
         includeCursorLocation: settings.includeCursorLocation,
         includeScopePath: settings.includeScopePath,
       },
     );
-    const phrase = humanizeForSpeech(applyPunctuationStyle(rawPhrase, settings.punctuationStyle));
+    const phrase = this.applyFatigueCheckpoint(
+      humanizeForSpeech(applyPunctuationStyle(rawPhrase, settings.punctuationStyle)),
+      settings,
+    );
 
     const now = Date.now();
     const dedupeKey =
@@ -157,5 +182,74 @@ export class NarrationService {
 
   public stop(): void {
     this.audioManager.stop();
+  }
+
+  private resolveNarrationProfile(settings: CodeHearSettings): CodeHearSettings["verbosityProfile"] {
+    if (!settings.dynamicNarration?.enabled) {
+      this.lastAdaptiveProfile = settings.verbosityProfile;
+      return settings.verbosityProfile;
+    }
+
+    const context = this.adaptiveContextProvider?.();
+    const intentState = context?.intentState;
+    let target: CodeHearSettings["verbosityProfile"] = settings.verbosityProfile;
+
+    if (intentState === "explore" || intentState === "investigate") {
+      target = "concise";
+    } else if (intentState === "debug" || intentState === "stuck") {
+      target = "detailed";
+    } else if (intentState === "review" || intentState === "handoff" || intentState === "verify") {
+      target = "standard";
+    }
+
+    const checkpointMinutes = Math.max(5, settings.fatigueGuard?.checkpointMinutes ?? 20);
+    const fatigueActive = settings.fatigueGuard?.enabled && Date.now() - this.sessionStartedAt >= checkpointMinutes * 60000;
+    if (fatigueActive) {
+      target = "concise";
+    }
+
+    if (!this.lastAdaptiveProfile) {
+      this.lastAdaptiveProfile = settings.verbosityProfile;
+    }
+
+    if (target === this.lastAdaptiveProfile) {
+      return this.lastAdaptiveProfile;
+    }
+
+    const now = Date.now();
+    const maxShiftPerMinute = Math.max(1, settings.dynamicNarration.maxShiftPerMinute);
+    while (this.profileShiftWindowMs.length > 0 && now - this.profileShiftWindowMs[0] > 60000) {
+      this.profileShiftWindowMs.shift();
+    }
+
+    if (this.profileShiftWindowMs.length >= maxShiftPerMinute) {
+      return this.lastAdaptiveProfile;
+    }
+
+    this.profileShiftWindowMs.push(now);
+    this.lastAdaptiveProfile = target;
+    return target;
+  }
+
+  private applyFatigueCheckpoint(phrase: string, settings: CodeHearSettings): string {
+    if (!settings.fatigueGuard?.enabled) {
+      return phrase;
+    }
+
+    const checkpointMinutes = Math.max(5, settings.fatigueGuard.checkpointMinutes);
+    const checkpointMs = checkpointMinutes * 60000;
+    const now = Date.now();
+
+    if (now - this.sessionStartedAt < checkpointMs) {
+      return phrase;
+    }
+
+    if (now - this.lastFatigueCheckpointAt < checkpointMs) {
+      return phrase;
+    }
+
+    this.lastFatigueCheckpointAt = now;
+    const confidence = Math.round((this.adaptiveContextProvider?.().intentConfidence ?? 0.68) * 100);
+    return `${phrase} Fatigue checkpoint confidence ${confidence} percent. Consider quick context reset if narration feels dense.`;
   }
 }

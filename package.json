@@ -257,6 +257,78 @@
       {
         "command": "codeHear.selectVoicePackTheme",
         "title": "CodeHear: Select Voice Pack And Earcon Theme"
+      },
+      {
+        "command": "codeHear.currentIntentState",
+        "title": "CodeHear: Current Intent State"
+      },
+      {
+        "command": "codeHear.explainWhyCurrentState",
+        "title": "CodeHear: Explain Why Current Intent State"
+      },
+      {
+        "command": "codeHear.suggestNextAction",
+        "title": "CodeHear: Suggest Next Action"
+      },
+      {
+        "command": "codeHear.acceptSuggestedAction",
+        "title": "CodeHear: Accept Suggested Action"
+      },
+      {
+        "command": "codeHear.dismissSuggestedAction",
+        "title": "CodeHear: Dismiss Suggested Action"
+      },
+      {
+        "command": "codeHear.readSuggestionQueue",
+        "title": "CodeHear: Read Suggestion Queue"
+      },
+      {
+        "command": "codeHear.currentRiskPulse",
+        "title": "CodeHear: Current Risk Pulse"
+      },
+      {
+        "command": "codeHear.explainRiskPulse",
+        "title": "CodeHear: Explain Risk Pulse"
+      },
+      {
+        "command": "codeHear.jumpToTopRiskRegion",
+        "title": "CodeHear: Jump To Top Risk Region"
+      },
+      {
+        "command": "codeHear.enableMissionAutopilot",
+        "title": "CodeHear: Enable Mission Autopilot"
+      },
+      {
+        "command": "codeHear.disableMissionAutopilot",
+        "title": "CodeHear: Disable Mission Autopilot"
+      },
+      {
+        "command": "codeHear.contextRescueNow",
+        "title": "CodeHear: Context Rescue Now"
+      },
+      {
+        "command": "codeHear.toggleAutoContextRescue",
+        "title": "CodeHear: Toggle Auto Context Rescue"
+      },
+      {
+        "command": "codeHear.predictNextLocations",
+        "title": "CodeHear: Predict Next Locations"
+      },
+      {
+        "command": "codeHear.jumpPredictedLocation1",
+        "title": "CodeHear: Jump Predicted Location 1"
+      },
+      {
+        "command": "codeHear.jumpPredictedLocation2",
+        "title": "CodeHear: Jump Predicted Location 2"
+      },
+      {
+        "command": "codeHear.jumpPredictedLocation3",
+        "title": "CodeHear: Jump Predicted Location 3"
+      },
+      {
+        "command": "codeHear.handoffReadiness",
+        "title": "CodeHear: Handoff Readiness"
       }
     ],
     "keybindings": [
@@ -497,6 +569,78 @@
         "command": "codeHear.missionStatus",
         "key": "ctrl+alt+[",
         "mac": "cmd+ctrl+[",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.currentIntentState",
+        "key": "ctrl+alt+1",
+        "mac": "cmd+ctrl+1",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.suggestNextAction",
+        "key": "ctrl+alt+2",
+        "mac": "cmd+ctrl+2",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.acceptSuggestedAction",
+        "key": "ctrl+alt+3",
+        "mac": "cmd+ctrl+3",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.dismissSuggestedAction",
+        "key": "ctrl+alt+4",
+        "mac": "cmd+ctrl+4",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.currentRiskPulse",
+        "key": "ctrl+alt+5",
+        "mac": "cmd+ctrl+5",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.jumpToTopRiskRegion",
+        "key": "ctrl+alt+6",
+        "mac": "cmd+ctrl+6",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.contextRescueNow",
+        "key": "ctrl+alt+7",
+        "mac": "cmd+ctrl+7",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.predictNextLocations",
+        "key": "ctrl+alt+8",
+        "mac": "cmd+ctrl+8",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.handoffReadiness",
+        "key": "ctrl+alt+9",
+        "mac": "cmd+ctrl+9",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.jumpPredictedLocation1",
+        "key": "ctrl+alt+shift+1",
+        "mac": "cmd+ctrl+shift+1",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.jumpPredictedLocation2",
+        "key": "ctrl+alt+shift+2",
+        "mac": "cmd+ctrl+shift+2",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codeHear.jumpPredictedLocation3",
+        "key": "ctrl+alt+shift+3",
+        "mac": "cmd+ctrl+shift+3",
         "when": "editorTextFocus"
       }
     ],
@@ -920,6 +1064,132 @@
           "type": "boolean",
           "default": true,
           "description": "Speak a notice before local AI actions: Using local AI reasoning."
+        },
+        "codeHear.dynamicNarration.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable adaptive narration profile shifts based on live intent state and session context."
+        },
+        "codeHear.dynamicNarration.maxShiftPerMinute": {
+          "type": "number",
+          "default": 6,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "Maximum narration profile shifts per minute to avoid unstable style oscillation."
+        },
+        "codeHear.fatigueGuard.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable fatigue guard checkpoints for long sessions."
+        },
+        "codeHear.fatigueGuard.checkpointMinutes": {
+          "type": "number",
+          "default": 20,
+          "minimum": 5,
+          "maximum": 180,
+          "description": "Minutes between fatigue checkpoint summaries."
+        },
+        "codeHear.intentEngine.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable live intent state inference from navigation, diagnostics, and command behavior."
+        },
+        "codeHear.intentEngine.transitionDebounceMs": {
+          "type": "number",
+          "default": 700,
+          "minimum": 150,
+          "maximum": 10000,
+          "description": "Debounce interval before confirming and announcing intent transitions."
+        },
+        "codeHear.suggestionEngine.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable next-best-action suggestion queue."
+        },
+        "codeHear.suggestionEngine.maxQueueSize": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Maximum number of queued suggestions kept in memory."
+        },
+        "codeHear.riskPulse.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable real-time risk pulse scoring over changed lines and diagnostics."
+        },
+        "codeHear.riskPulse.announceThreshold": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Risk score threshold that triggers a spoken high-risk interrupt."
+        },
+        "codeHear.riskPulse.highRiskInterruptEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Speak immediate interrupts when risk pulse crosses threshold."
+        },
+        "codeHear.missionAutopilot.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic mission replanning when diagnostics, scope, tests, or intent shift."
+        },
+        "codeHear.contextRescue.autoEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic context rescue when disorientation signals are detected."
+        },
+        "codeHear.contextRescue.cooldownMs": {
+          "type": "number",
+          "default": 45000,
+          "minimum": 1000,
+          "maximum": 600000,
+          "description": "Cooldown between automatic context rescue narrations in milliseconds."
+        },
+        "codeHear.sonar.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable adaptive sonar earcons for depth shifts, boundaries, and error proximity."
+        },
+        "codeHear.sonar.intensity": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Sonar cue intensity level."
+        },
+        "codeHear.sonar.depthMapping": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "stepped",
+            "sensitive"
+          ],
+          "default": "linear",
+          "description": "Depth mapping profile used by sonar cue logic."
+        },
+        "codeHear.sonar.errorProximityAlerts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play sonar alerts when cursor nears diagnostics."
+        },
+        "codeHear.prediction.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable predictive jump targets based on diagnostics, edits, and structure."
+        },
+        "codeHear.prediction.minConfidence": {
+          "type": "number",
+          "default": 0.5,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum confidence required before executing predicted jumps."
+        },
+        "codeHear.handoffReadiness.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable handoff readiness scoring and spoken readiness summaries."
         },
         "codeHear.enableDiagnostics": {
           "type": "boolean",

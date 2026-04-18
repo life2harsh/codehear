@@ -183,6 +183,17 @@ const normalizeVoiceStyle = (
   return fallback;
 };
 
+const normalizeSonarDepthMapping = (
+  value: string,
+  fallback: NonNullable<CodeHearSettings["sonar"]>["depthMapping"],
+): NonNullable<CodeHearSettings["sonar"]>["depthMapping"] => {
+  if (value === "linear" || value === "stepped" || value === "sensitive") {
+    return value;
+  }
+
+  return fallback;
+};
+
 export const loadEffectiveSettings = (defaults: CodeHearSettings): CodeHearSettings => {
   const config = vscode.workspace.getConfiguration("codeHear");
 
@@ -331,6 +342,102 @@ export const loadEffectiveSettings = (defaults: CodeHearSettings): CodeHearSetti
       maxTokens: clamp(config.get<number>("localAI.maxTokens", defaults.localAI.maxTokens), 32, 4096),
       temperature: clamp(config.get<number>("localAI.temperature", defaults.localAI.temperature), 0, 1),
       spokenNoticeEnabled: config.get<boolean>("localAI.spokenNoticeEnabled", defaults.localAI.spokenNoticeEnabled),
+    },
+    dynamicNarration: {
+      enabled: config.get<boolean>(
+        "dynamicNarration.enabled",
+        defaults.dynamicNarration?.enabled ?? true,
+      ),
+      maxShiftPerMinute: clamp(
+        config.get<number>(
+          "dynamicNarration.maxShiftPerMinute",
+          defaults.dynamicNarration?.maxShiftPerMinute ?? 6,
+        ),
+        1,
+        60,
+      ),
+    },
+    fatigueGuard: {
+      enabled: config.get<boolean>("fatigueGuard.enabled", defaults.fatigueGuard?.enabled ?? true),
+      checkpointMinutes: clamp(
+        config.get<number>("fatigueGuard.checkpointMinutes", defaults.fatigueGuard?.checkpointMinutes ?? 20),
+        5,
+        180,
+      ),
+    },
+    intentEngine: {
+      enabled: config.get<boolean>("intentEngine.enabled", defaults.intentEngine?.enabled ?? true),
+      transitionDebounceMs: clamp(
+        config.get<number>(
+          "intentEngine.transitionDebounceMs",
+          defaults.intentEngine?.transitionDebounceMs ?? 700,
+        ),
+        150,
+        10000,
+      ),
+    },
+    suggestionEngine: {
+      enabled: config.get<boolean>("suggestionEngine.enabled", defaults.suggestionEngine?.enabled ?? true),
+      maxQueueSize: clamp(
+        config.get<number>("suggestionEngine.maxQueueSize", defaults.suggestionEngine?.maxQueueSize ?? 4),
+        1,
+        12,
+      ),
+    },
+    riskPulse: {
+      enabled: config.get<boolean>("riskPulse.enabled", defaults.riskPulse?.enabled ?? true),
+      announceThreshold: clamp(
+        config.get<number>("riskPulse.announceThreshold", defaults.riskPulse?.announceThreshold ?? 60),
+        1,
+        100,
+      ),
+      highRiskInterruptEnabled: config.get<boolean>(
+        "riskPulse.highRiskInterruptEnabled",
+        defaults.riskPulse?.highRiskInterruptEnabled ?? true,
+      ),
+    },
+    missionAutopilot: {
+      enabled: config.get<boolean>(
+        "missionAutopilot.enabled",
+        defaults.missionAutopilot?.enabled ?? true,
+      ),
+    },
+    contextRescue: {
+      autoEnabled: config.get<boolean>(
+        "contextRescue.autoEnabled",
+        defaults.contextRescue?.autoEnabled ?? true,
+      ),
+      cooldownMs: clamp(
+        config.get<number>("contextRescue.cooldownMs", defaults.contextRescue?.cooldownMs ?? 45000),
+        1000,
+        600000,
+      ),
+    },
+    sonar: {
+      enabled: config.get<boolean>("sonar.enabled", defaults.sonar?.enabled ?? false),
+      intensity: clamp(config.get<number>("sonar.intensity", defaults.sonar?.intensity ?? 3), 1, 5),
+      depthMapping: normalizeSonarDepthMapping(
+        config.get<string>("sonar.depthMapping", defaults.sonar?.depthMapping ?? "linear"),
+        defaults.sonar?.depthMapping ?? "linear",
+      ),
+      errorProximityAlerts: config.get<boolean>(
+        "sonar.errorProximityAlerts",
+        defaults.sonar?.errorProximityAlerts ?? true,
+      ),
+    },
+    prediction: {
+      enabled: config.get<boolean>("prediction.enabled", defaults.prediction?.enabled ?? true),
+      minConfidence: clamp(
+        config.get<number>("prediction.minConfidence", defaults.prediction?.minConfidence ?? 0.5),
+        0,
+        1,
+      ),
+    },
+    handoffReadiness: {
+      enabled: config.get<boolean>(
+        "handoffReadiness.enabled",
+        defaults.handoffReadiness?.enabled ?? true,
+      ),
     },
     enableDiagnostics: config.get<boolean>("enableDiagnostics", defaults.enableDiagnostics),
   };

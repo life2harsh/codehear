@@ -53,6 +53,10 @@ export class ChangeTracker implements vscode.Disposable {
     return [...changed].sort((left, right) => left - right);
   }
 
+  public getTrackedDocumentCount(): number {
+    return this.changedLinesByDocument.size;
+  }
+
   public summarizeRange(document: vscode.TextDocument, range: vscode.Range): RangeChangeSummary {
     const changedLines = this.getChangedLines(document.uri);
     if (!changedLines.length) {

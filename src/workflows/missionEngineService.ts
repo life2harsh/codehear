@@ -1,8 +1,9 @@
 import * as vscode from "vscode";
+import type { IntentState } from "./intentStateEngine";
 
 const MISSION_STATE_KEY = "codeHear.mission.state";
 
-export type MissionTemplateId = "bug-fix" | "feature" | "review";
+export type MissionTemplateId = "bug-fix" | "feature" | "review" | "test-fix";
 
 export interface MissionTemplate {
   id: MissionTemplateId;
@@ -18,6 +19,14 @@ export interface MissionState {
   completed: boolean;
   startedAt: string;
   completedAt?: string;
+  autopilotSnapshot?: MissionAutopilotSnapshot;
+}
+
+export interface MissionAutopilotSnapshot {
+  diagnosticsCount: number;
+  testFailureCount: number;
+  changedFileCount: number;
+  intentState: IntentState;
 }
 
 const MISSION_TEMPLATES: MissionTemplate[] = [
@@ -36,11 +45,19 @@ const MISSION_TEMPLATES: MissionTemplate[] = [
     label: "Review Mission",
     description: "Assess changed code risk and produce next actions.",
   },
+  {
+    id: "test-fix",
+    label: "Test-Fix Mission",
+    description: "Isolate failing tests, patch root cause, and verify clean pass.",
+  },
 ];
 
 export interface MissionStepStatus {
   message: string;
   state?: MissionState;
+  replanned?: boolean;
+  confidence?: number;
+  reasons?: string[];
 }
 
 export class MissionEngineService {
@@ -170,6 +187,80 @@ export class MissionEngineService {
     };
   }
 
+  public async replanIfNeeded(
+    snapshot: MissionAutopilotSnapshot,
+    autopilotEnabled: boolean,
+  ): Promise<MissionStepStatus | undefined> {
+    if (!autopilotEnabled) {
+      return undefined;
+    }
+
+    const state = this.getState();
+    if (!state || state.completed) {
+      return undefined;
+    }
+
+    const previous = state.autopilotSnapshot;
+    if (!previous) {
+      const seeded = {
+        ...state,
+        autopilotSnapshot: snapshot,
+      };
+      await this.workspaceState.update(MISSION_STATE_KEY, seeded);
+      return undefined;
+    }
+
+    const reasons: string[] = [];
+    if (snapshot.diagnosticsCount !== previous.diagnosticsCount) {
+      reasons.push(
+        snapshot.diagnosticsCount > previous.diagnosticsCount
+          ? `diagnostics increased to ${snapshot.diagnosticsCount}`
+          : `diagnostics dropped to ${snapshot.diagnosticsCount}`,
+      );
+    }
+
+    if (snapshot.testFailureCount !== previous.testFailureCount) {
+      reasons.push(
+        snapshot.testFailureCount > previous.testFailureCount
+          ? `test failures increased to ${snapshot.testFailureCount}`
+          : `test failures dropped to ${snapshot.testFailureCount}`,
+      );
+    }
+
+    if (snapshot.changedFileCount > previous.changedFileCount) {
+      reasons.push(`changed-file scope expanded to ${snapshot.changedFileCount}`);
+    }
+
+    if (snapshot.intentState !== previous.intentState) {
+      reasons.push(`intent shifted from ${previous.intentState} to ${snapshot.intentState}`);
+    }
+
+    if (!reasons.length) {
+      return undefined;
+    }
+
+    const updatedSteps = this.buildAdaptiveSteps(state.template, state.goal, snapshot);
+    const updatedState: MissionState = {
+      ...state,
+      steps: updatedSteps,
+      currentStepIndex: Math.min(state.currentStepIndex, updatedSteps.length - 1),
+      autopilotSnapshot: snapshot,
+    };
+
+    await this.workspaceState.update(MISSION_STATE_KEY, updatedState);
+
+    const confidence = Math.min(0.95, 0.62 + reasons.length * 0.08);
+    return {
+      message:
+        `Mission autopilot replanned. Step ${updatedState.currentStepIndex + 1} of ${updatedState.steps.length}: ` +
+        `${updatedState.steps[updatedState.currentStepIndex]}. Replan reasons: ${reasons.join(", ")}.`,
+      state: updatedState,
+      replanned: true,
+      confidence,
+      reasons,
+    };
+  }
+
   private buildSteps(template: MissionTemplateId, goal: string): string[] {
     if (template === "bug-fix") {
       return [
@@ -189,11 +280,55 @@ export class MissionEngineService {
       ];
     }
 
+    if (template === "test-fix") {
+      return [
+        `Capture failing test and scope: ${goal}`,
+        "Locate failing assertion path and related call path",
+        "Patch root cause with deterministic validation",
+        "Re-run focused tests and capture pass confirmation",
+      ];
+    }
+
     return [
       `Scope review objective: ${goal}`,
       "Narrate changed files in risk order",
       "Validate hotspots and unresolved concerns",
       "Generate collaboration handoff with next steps",
     ];
+  }
+
+  private buildAdaptiveSteps(
+    template: MissionTemplateId,
+    goal: string,
+    snapshot: MissionAutopilotSnapshot,
+  ): string[] {
+    const base = this.buildSteps(template, goal);
+    const adaptiveSignals: string[] = [];
+
+    if (snapshot.diagnosticsCount > 0) {
+      adaptiveSignals.push(`Resolve top ${Math.min(snapshot.diagnosticsCount, 3)} diagnostics blocking progress`);
+    }
+
+    if (snapshot.testFailureCount > 0) {
+      adaptiveSignals.push(`Stabilize ${snapshot.testFailureCount} failing test signal${snapshot.testFailureCount === 1 ? "" : "s"}`);
+    }
+
+    if (snapshot.changedFileCount > 0) {
+      adaptiveSignals.push(`Re-scope edits across ${snapshot.changedFileCount} changed file${snapshot.changedFileCount === 1 ? "" : "s"}`);
+    }
+
+    if (snapshot.intentState === "stuck") {
+      adaptiveSignals.push("Run context rescue checkpoint before continuing");
+    }
+
+    if (!adaptiveSignals.length) {
+      return base;
+    }
+
+    return [
+      `${base[0]} (autopilot update)`,
+      ...adaptiveSignals,
+      ...base.slice(1),
+    ].slice(0, 6);
   }
 }

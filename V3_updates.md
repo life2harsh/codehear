@@ -162,6 +162,69 @@ Primary files:
 - package-lock.json
 - .vscode/settings.json
 
+## 11) Dynamic Intelligence Layer (A-I) Added In-Place
+
+- Added live intent state engine with debounced transitions and confidence reasons.
+- Added adaptive narration integration tied to intent state and fatigue checkpoints.
+- Added next-best-action suggestion queue with accept/dismiss/read flows.
+- Added risk pulse scoring with threshold interrupts and top-risk region jumps.
+- Added mission autopilot replanning based on diagnostics, test pressure, scope growth, and intent shifts.
+- Added context rescue system with drift detection and cooldown-aware auto trigger.
+- Added predictive jump flow with confidence gate and quick jump slots.
+- Added handoff readiness scoring and spoken blocker/next-action output.
+- Added adaptive sonar cue service for structural depth/proximity hints.
+
+Primary files:
+
+- src/workflows/intentStateEngine.ts
+- src/workflows/suggestionEngine.ts
+- src/workflows/riskPulseService.ts
+- src/workflows/contextRescueService.ts
+- src/workflows/predictiveJumpService.ts
+- src/workflows/handoffReadinessService.ts
+- src/audio/sonarService.ts
+- src/commands/dynamicCommands.ts
+- src/extension.ts
+- src/narration/narrationService.ts
+- src/workflows/missionEngineService.ts
+
+## 12) Dynamic Settings, Commands, and Keyboard Surface
+
+- Added package command contributions for full dynamic command set.
+- Added dynamic configuration schema for narration, fatigue, intent, suggestion, risk, autopilot, rescue, sonar, prediction, and handoff readiness.
+- Added keyboard-first bindings for intent/risk/suggestion/rescue/prediction/handoff commands.
+- Added activation events for dynamic command execution.
+
+Primary file:
+
+- package.json
+
+## 13) Dynamic Regression and Behavior Test Expansion
+
+- Added intent transition tests.
+- Added adaptive narration shift-limit and fatigue checkpoint tests.
+- Added suggestion queue accept/dismiss tests.
+- Added risk threshold crossing and top-risk region tests.
+- Added mission autopilot replan tests.
+- Added context rescue cooldown tests.
+- Added prediction confidence-gating tests.
+- Added handoff readiness baseline tests.
+- Added push-to-talk and strict coexistence suppression tests.
+- Added local AI failure fallback tests for dynamic command paths.
+- Expanded VS Code test bootstrap mock with Uri/output channel support used by dynamic command tests.
+
+Primary files:
+
+- test/intentStateEngine.test.ts
+- test/adaptiveNarration.test.ts
+- test/suggestionRisk.test.ts
+- test/missionAutopilotRescue.test.ts
+- test/predictionHandoff.test.ts
+- test/selectionPipelineCoexistence.test.ts
+- test/dynamicCommandsFallback.test.ts
+- test/helpers/testSettings.ts
+- test/bootstrap.ts
+
 ## Complete File Inventory Added After V2.2
 
 New files (19):
@@ -253,6 +316,13 @@ Post-change validation passed:
 - npm run compile: pass
 - npm run lint: pass
 - npm test: pass
+- npm run sanity:first30: pass
+
+Latest run snapshot after dynamic patch:
+
+- npm run compile: pass
+- npm run lint: pass
+- npm test: pass (51 passing, 0 failing)
 - npm run sanity:first30: pass
 
 ## V3 Outcome

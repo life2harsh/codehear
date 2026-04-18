@@ -38,12 +38,14 @@ export class WorkflowCommands {
     private readonly repoInsightService: RepoInsightService,
     private readonly prReviewService: PrReviewService,
     private readonly debugCopilotService: DebugCopilotService,
+    private readonly onCommandExecuted?: (commandId: string) => void,
   ) {}
 
   public register(context: vscode.ExtensionContext): void {
     const registerCommand = (commandId: string, handler: () => Promise<void>): vscode.Disposable =>
       vscode.commands.registerCommand(commandId, async () => {
         this.metricsService.onCommandExecuted(commandId);
+        this.onCommandExecuted?.(commandId);
         await handler();
       });
 
